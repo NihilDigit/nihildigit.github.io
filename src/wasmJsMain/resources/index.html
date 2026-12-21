@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <base href="/" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>NihilDigit</title>
+    <meta
+      name="description"
+      content="Portfolio of NihilDigit, Class of 2027 undergraduate in Intelligence Science and Technology at NCST."
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/favicon-192x192.png"
+      sizes="192x192"
+    />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <style>
+      :root {
+        --boot-bg: #eaeef4;
+        --boot-fg: #16191d;
+        --boot-muted: #47505a;
+        --boot-track: #d5dde7;
+        --boot-bar: #005f87;
+      }
+      html[data-theme="dark"] {
+        --boot-bg: #0e1115;
+        --boot-fg: #e6eaf0;
+        --boot-muted: #9ca5b1;
+        --boot-track: #20262e;
+        --boot-bar: #8ecdff;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--boot-bg);
+        color: var(--boot-fg);
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          "PingFang SC",
+          "Microsoft YaHei",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      #ComposeTarget {
+        width: 100%;
+        height: 100%;
+        display: block;
+        outline: none;
+        position: relative;
+      }
+      #boot-shell {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: var(--boot-bg);
+        z-index: 40;
+        transition: opacity 160ms ease-out;
+      }
+      #boot-shell[data-ready="true"] {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .boot-title {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--boot-muted);
+        letter-spacing: 0.01em;
+      }
+      .boot-progress {
+        width: 128px;
+        height: 3px;
+        border-radius: 999px;
+        background: var(--boot-track);
+        overflow: hidden;
+      }
+      .boot-progress::after {
+        content: "";
+        display: block;
+        width: 45%;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--boot-bar);
+        animation: slide 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes slide {
+        0% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(240%);
+        }
+      }
+      #dom-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(8, 10, 14, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1);
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        overflow: hidden;
+      }
+      #dom-lightbox[data-open="true"] {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #dom-lightbox-close {
+        position: fixed;
+        top: max(18px, env(safe-area-inset-top));
+        right: max(18px, env(safe-area-inset-right));
+        z-index: 62;
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(24, 27, 34, 0.72);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: rgba(255, 255, 255, 0.92);
+        cursor: pointer;
+        transition: background 140ms ease, transform 140ms ease;
+      }
+      #dom-lightbox-close:hover {
+        background: rgba(46, 52, 64, 0.88);
+        transform: scale(1.05);
+      }
+      #dom-lightbox-close:active {
+        transform: scale(0.95);
+      }
+      #dom-lightbox-stage {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        box-sizing: border-box;
+      }
+      #dom-lightbox-img {
+        max-width: 92vw;
+        max-height: 90vh;
+        object-fit: contain;
+        border-radius: 10px;
+        box-shadow: 0 24px 72px rgba(0, 0, 0, 0.52);
+        transform-origin: center center;
+        will-change: transform;
+        cursor: zoom-in;
+        -webkit-user-drag: none;
+      }
+      #dom-lightbox[data-zoomed="true"] #dom-lightbox-img {
+        cursor: grab;
+      }
+      #dom-lightbox[data-dragging="true"] #dom-lightbox-img {
+        cursor: grabbing;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("portfolio-theme");
+          var dark =
+            saved === "dark" ||
+            (!saved &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.setAttribute(
+            "data-theme",
+            dark ? "dark" : "light"
+          );
+          if (
+            window.location.pathname.indexOf("/zh") === 0 &&
+            !localStorage.getItem("portfolio-lang")
+          ) {
+            localStorage.setItem("portfolio-lang", "zh");
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="boot-shell" aria-live="polite">
+      <div class="boot-title">NihilDigit</div>
+      <div class="boot-progress"></div>
+    </div>
+    <div id="ComposeTarget"></div>
+    <div id="dom-lightbox" role="dialog" aria-modal="true" data-open="false">
+      <button id="dom-lightbox-close" type="button" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div id="dom-lightbox-stage">
+        <img id="dom-lightbox-img" alt="" draggable="false" />
+      </div>
+    </div>
+    <noscript>
+      <main style="max-width: 640px; margin: 48px auto; padding: 0 20px; line-height: 1.65">
+        <h1>NihilDigit</h1>
+        <p>
+          Undergraduate in Intelligence Science and Technology at North China
+          University of Science and Technology (Class of 2027), looking for
+          internships and full-time roles anywhere or remote.
+        </p>
+        <ul>
+          <li><a href="/Shibo_Liu_CV.pdf">Resume (English PDF)</a></li>
+          <li><a href="/Shibo_Liu_CV_zh.pdf">中文简历 (PDF)</a></li>
+          <li><a href="https://github.com/NihilDigit">GitHub (@NihilDigit)</a></li>
+          <li><a href="mailto:hi@nihildigit.dev">hi@nihildigit.dev</a></li>
+        </ul>
+      </main>
+    </noscript>
+    <script>
+      (function () {
+        var box = document.getElementById("dom-lightbox");
+        var stage = document.getElementById("dom-lightbox-stage");
+        var img = document.getElementById("dom-lightbox-img");
+        var closeBtn = document.getElementById("dom-lightbox-close");
+        if (!box || !stage || !img || !closeBtn) return;
+
+        var scale = 1;
+        var tx = 0;
+        var ty = 0;
+        var MIN_SCALE = 1;
+        var MAX_SCALE = 4.5;
+        var isOpen = false;
+        var dragging = false;
+        var moved = false;
+        var dragStartX = 0;
+        var dragStartY = 0;
+        var startTx = 0;
+        var startTy = 0;
+        var activePointers = new Map();
+        var pinchStartDist = 0;
+        var pinchStartScale = 1;
+        var pinchStartTx = 0;
+        var pinchStartTy = 0;
+        var pinchMidX = 0;
+        var pinchMidY = 0;
+        var lastTapTime = 0;
+
+        function clamp(v, lo, hi) {
+          return Math.max(lo, Math.min(hi, v));
+        }
+
+        function applyTransform(animate) {
+          img.style.transition = animate ? "transform 180ms cubic-bezier(0.2, 0, 0, 1)" : "none";
+          img.style.transform = "translate3d(" + tx.toFixed(1) + "px, " + ty.toFixed(1) + "px, 0) scale(" + scale.toFixed(4) + ")";
+          box.setAttribute("data-zoomed", scale > 1.02 ? "true" : "false");
+        }
+
+        function resetView(animate) {
+          scale = 1;
+          tx = 0;
+          ty = 0;
+          applyTransform(animate);
+        }
+
+        function zoomAt(nextScale, clientX, clientY, animate) {
+          nextScale = clamp(nextScale, MIN_SCALE, MAX_SCALE);
+          if (nextScale <= 1.02) {
+            resetView(animate);
+            return;
+          }
+          var cx = window.innerWidth / 2;
+          var cy = window.innerHeight / 2;
+          var ratio = nextScale / scale;
+          tx = (clientX - cx) - ((clientX - cx) - tx) * ratio;
+          ty = (clientY - cy) - ((clientY - cy) - ty) * ratio;
+          scale = nextScale;
+          applyTransform(animate);
+        }
+
+        function openBox(src, title) {
+          isOpen = true;
+          activePointers.clear();
+          dragging = false;
+          img.src = src;
+          img.alt = title || "";
+          resetView(false);
+          box.setAttribute("data-open", "true");
+        }
+
+        function closeBox() {
+          if (!isOpen) return;
+          isOpen = false;
+          activePointers.clear();
+          dragging = false;
+          box.setAttribute("data-dragging", "false");
+          box.setAttribute("data-open", "false");
+        }
+
+        window.__openPortfolioLightbox = openBox;
+
+        closeBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          closeBox();
+        });
+
+        box.addEventListener("wheel", function (e) {
+          if (!isOpen) return;
+          e.preventDefault();
+          var factor = Math.exp(-e.deltaY * 0.0022);
+          zoomAt(scale * factor, e.clientX, e.clientY, false);
+        }, { passive: false });
+
+        img.addEventListener("dblclick", function (e) {
+          if (!isOpen) return;
+          e.stopPropagation();
+          if (scale > 1.05) {
+            resetView(true);
+          } else {
+            zoomAt(2.2, e.clientX, e.clientY, true);
+          }
+        });
+
+        stage.addEventListener("pointerdown", function (e) {
+          if (!isOpen || e.target === closeBtn) return;
+          stage.setPointerCapture(e.pointerId);
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          moved = false;
+
+          if (activePointers.size === 2) {
+            var pts = Array.from(activePointers.values());
+            pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+            pinchStartScale = scale;
+            pinchStartTx = tx;
+            pinchStartTy = ty;
+            pinchMidX = (pts[0].x + pts[1].x) / 2;
+            pinchMidY = (pts[0].y + pts[1].y) / 2;
+            dragging = false;
+          } else if (activePointers.size === 1) {
+            dragging = true;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            startTx = tx;
+            startTy = ty;
+            box.setAttribute("data-dragging", "true");
+          }
+        });
+
+        stage.addEventListener("pointermove", function (e) {
+          if (!isOpen || !activePointers.has(e.pointerId)) return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (activePointers.size === 2) {
+            moved = true;
+            var pts = Array.from(activePointers.values());
+            var dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+            var midX = (pts[0].x + pts[1].x) / 2;
+            var midY = (pts[0].y + pts[1].y) / 2;
+            var nextScale = clamp(pinchStartScale * (dist / pinchStartDist), MIN_SCALE, MAX_SCALE);
+            var cx = window.innerWidth / 2;
+            var cy = window.innerHeight / 2;
+            var ratio = nextScale / pinchStartScale;
+            tx = (midX - cx) - ((pinchMidX - cx) - pinchStartTx) * ratio;
+            ty = (midY - cy) - ((pinchMidY - cy) - pinchStartTy) * ratio;
+            scale = nextScale;
+            applyTransform(false);
+          } else if (dragging && activePointers.size === 1) {
+            var dx = e.clientX - dragStartX;
+            var dy = e.clientY - dragStartY;
+            if (Math.hypot(dx, dy) > 4) moved = true;
+            if (scale > 1.02) {
+              tx = startTx + dx;
+              ty = startTy + dy;
+              applyTransform(false);
+            } else if (e.pointerType === "touch" && dy > 0) {
+              ty = dy * 0.85;
+              applyTransform(false);
+            }
+          }
+        });
+
+        function onPointerEnd(e) {
+          if (!activePointers.has(e.pointerId)) return;
+          activePointers.delete(e.pointerId);
+          if (activePointers.size === 0) {
+            dragging = false;
+            box.setAttribute("data-dragging", "false");
+            if (scale <= 1.02) {
+              if (e.pointerType === "touch" && ty > 95) {
+                closeBox();
+                return;
+              }
+              if (ty !== 0 || tx !== 0) resetView(true);
+            }
+            if (!moved) {
+              if (e.target === stage || e.target === box) {
+                closeBox();
+              } else if (e.pointerType === "touch" && e.target === img) {
+                var now = Date.now();
+                if (now - lastTapTime < 280) {
+                  if (scale > 1.05) resetView(true);
+                  else zoomAt(2.2, e.clientX, e.clientY, true);
+                  lastTapTime = 0;
+                } else {
+                  lastTapTime = now;
+                }
+              }
+            }
+          }
+        }
+
+        stage.addEventListener("pointerup", onPointerEnd);
+        stage.addEventListener("pointercancel", onPointerEnd);
+
+        window.addEventListener("keydown", function (e) {
+          if (!isOpen) return;
+          if (e.key === "Escape") {
+            closeBox();
+          } else if (e.key === "+" || e.key === "=") {
+            zoomAt(scale * 1.35, window.innerWidth / 2, window.innerHeight / 2, true);
+          } else if (e.key === "-" || e.key === "_") {
+            zoomAt(scale / 1.35, window.innerWidth / 2, window.innerHeight / 2, true);
+          } else if (e.key === "0") {
+            resetView(true);
+          }
+        });
+      })();
+    </script>
+    <script type="application/javascript" src="/portfolio.js"></script>
+  </body>
+</html>

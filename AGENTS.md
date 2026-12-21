@@ -4,64 +4,44 @@
 
 ## Project Structure & Module Organization
 
-This is an Astro 5 portfolio deployed to GitHub Pages. Source code lives in `src/`:
+This is a Kotlin Multiplatform + Compose Multiplatform (`wasmJs`) portfolio using Material 3 Expressive, deployed to GitHub Pages (`nihildigit.dev`):
 
-- `src/pages/` contains routes such as `/`, `/anvil`, `/papers`, `/projects`, and `/about`.
-- `src/components/` contains reusable Astro components. Use PascalCase filenames.
-- `src/data/` contains content data: `featured/`, `papers/`, `notes/`, and `projects.json`.
-- `src/styles/` contains global Tailwind v4 design tokens and prose styles.
-- `src/utils/` contains build-time helpers such as GitHub stats and OG generation.
-- `public/` contains static assets, including `public/anvil/`, favicons, `CNAME`, and `llms*.txt`.
-
-There is no dedicated test directory. Use checks, linting, and builds as the verification path.
+- `src/wasmJsMain/kotlin/dev/nihildigit/portfolio/` contains the Compose Web application:
+  - `Main.kt`: `ComposeViewport` entrypoint, font preloading, pathname/hash routing (`/`, `/tongxing`, `/anvil`, `/about`), and live GitHub stats hydration.
+  - `BrowserInterop.kt`: `HtmlElementView` browser-composited `<img decoding="async">` (static and 30 fps animated AVIF) and `<video>` wrappers, DOM lightbox overlay, locale/theme persistence, and clipboard interop.
+  - `theme/PortfolioTheme.kt` & `theme/CjkTypography.kt`: Material 3 Expressive light/dark palette, shapes, motion scheme, 30-step typography, and CLREQ dual-face CJK text composer (`Google Sans` + `HarmonyOS Sans SC`).
+  - `ui/AdaptiveShell.kt`: Responsive single-canvas editorial frame (`SingleCanvasPortfolioFrame`, Compact/Medium/Expanded breakpoints).
+  - `ui/Screens.kt`: Unified homepage (`Piko`, `Bilby`, `open-ani / animeko` & upstream patches, `TongXing` & `ANVIL` case-study cards) and `About` page using M3 Expressive `HorizontalUncontainedCarousel`, `SplitButtonLayout`, `SegmentedListItem`, and connected `ToggleButton`s.
+  - `ui/ProjectPages.kt`: Dedicated product & engineering case-study pages for `TongXing` (`/tongxing`) and `ANVIL` (`/anvil`).
+  - `data/PortfolioData.kt`: Bilingual structured portfolio data and live GitHub API fetchers (installer & delta package download filtering).
+- `src/commonMain/composeResources/font/` contains subsetted static TTF weights for Google Sans, HarmonyOS Sans SC, and JetBrains Mono (`scripts/subset_fonts.py`).
+- `src/wasmJsMain/resources/` contains static web assets copied into the distribution root: `index.html`, `CNAME`, `llms.txt`, favicons, `media/{piko,bilby}/*.avif`, `tongxing/**`, `anvil/**`, `data/openAniPullRequests.json`, and compiled CV PDFs.
+- `cv/` contains the English (`Shibo_Liu_CV.typ`) and Chinese (`Shibo_Liu_CV_zh.typ`) Typst resumes (`vendor/grotesk-cv` submodule).
 
 ## Build, Test, and Development Commands
 
-Use `deno` for all project workflows. Dependencies stay declared in
-`package.json`; `deno.json` only pins `nodeModulesDir` and the `@/` alias.
+Use the Gradle wrapper (`./gradlew` or `.\gradlew.bat`) and Typst:
 
 ```bash
-deno install          # install dependencies into node_modules
-deno task dev         # start local Astro dev server
-deno task build       # astro check and production static build
-deno task cv          # compile cv/Shibo_Liu_CV.typ to public/Shibo_Liu_CV.pdf
-deno task preview     # preview the production build
-deno task astro check # type-check Astro content and pages
-deno task lint        # run ESLint
-deno task format      # format with Prettier
+./gradlew compileKotlinWasmJs          # type-check and compile Kotlin/Wasm sources
+./gradlew wasmJsBrowserDevelopmentRun  # start local webpack dev server
+./gradlew wasmJsBrowserDistribution    # build production bundle into build/dist/wasmJs/productionExecutable
+
+# Refresh subsetted UI fonts after adding new Chinese characters in src/ or cv/
+uvx --from fonttools python scripts/subset_fonts.py
+
+# Compile bilingual 1-page CV PDFs (optional --input phone=...)
+python scripts/cv_inputs.py
+typst compile --root . cv/Shibo_Liu_CV.typ src/wasmJsMain/resources/Shibo_Liu_CV.pdf
+typst compile --root . cv/Shibo_Liu_CV_zh.typ src/wasmJsMain/resources/Shibo_Liu_CV_zh.pdf
 ```
 
-`sharp` has a post-install script, so a fresh clone needs
-`deno install --allow-scripts=npm:sharp` once.
+## Coding Style & Design Guardrails
 
-Deno resolves bare specifiers only for declared dependencies, so a package used
-by a project-level file (for example `@eslint/js` in `eslint.config.js`) must be
-in `package.json` rather than riding on a transitive install.
+- Consult `rtx` (`expressive-ui` skill) before adopting unfamiliar Material 3 Expressive or Compose Web APIs, and respect documented upstream hazards (avoid `Popup` inside `SubcomposeLayout`, avoid M3 `ListItem` inside `LookaheadScope`).
+- Keep UI prose concise, factual, and formal in both Chinese and English; never use middle dots (`·`) in copy.
+- Keep `src/wasmJsMain/resources/CNAME` and `src/assets/icons/Icon{Mail,GitHub,Orcid}.svg` (referenced by `vendor/grotesk-cv`) intact.
 
-Run `deno task astro check` before shipping. Run `deno task build` for route, content, or static asset changes.
+## Verification & Deployment
 
-## Coding Style & Naming Conventions
-
-Use the existing TypeScript and Astro patterns. Keep page-level data loading near the rendering page, and prefer content collections or `src/data/*` over hard-coded lists.
-
-Formatting uses Prettier with Astro and Tailwind plugins. Use two-space indentation in Astro, JSON, YAML, and TypeScript. Components use PascalCase (`AnvilTeaser.astro`); utilities use camelCase (`githubStats.ts`); content IDs and routes use kebab-case.
-
-## Testing Guidelines
-
-There are no unit tests yet. Verification means:
-
-1. `deno task astro check`
-2. `deno task lint` when touching TypeScript, Astro components, or config
-3. `deno task build` when changing pages, content, or public assets
-
-For visual changes, inspect the dev server on desktop and mobile widths.
-
-## Commit & Pull Request Guidelines
-
-Recent commits use concise imperative summaries, such as `Refresh portfolio homepage and project copy`. Follow that style: one clear sentence, present tense, no trailing period.
-
-Pull requests should include a short description, affected pages or data files, verification commands, and screenshots for visible UI changes. Link related issues or upstream PRs when relevant.
-
-## Deployment & Configuration
-
-Deployment runs through GitHub Actions on pushes to `master`, scheduled daily rebuilds, and manual dispatch. GitHub Pages must use the GitHub Actions source. Keep `public/CNAME` intact unless the custom domain changes.
+Run `./gradlew wasmJsBrowserDistribution` after code, resource, or font changes and verify desktop and mobile viewport widths. GitHub Actions (`.github/workflows/deploy.yml`) compiles both Typst CVs and deploys `build/dist/wasmJs/productionExecutable` to GitHub Pages.

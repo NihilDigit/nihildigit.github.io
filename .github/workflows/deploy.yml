@@ -25,38 +25,47 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup Deno
-        uses: denoland/setup-deno@v2
+      - name: Setup Java 25
+        uses: actions/setup-java@v4
         with:
-          deno-version: v2.x
+          distribution: temurin
+          java-version: "25"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Setup Typst
         uses: typst-community/setup-typst@v4
 
-      - name: Install dependencies
-        run: deno install --frozen --allow-scripts=npm:sharp
+      - name: Install CJK fonts for Chinese CV
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
 
-      - name: Build CV PDF
+      - name: Build CV PDFs
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          inputs=$(deno run --allow-net --allow-read --allow-env scripts/cv-inputs.ts)
-          typst compile --root . $inputs cv/Shibo_Liu_CV.typ public/Shibo_Liu_CV.pdf
+          chmod +x gradlew
+          inputs=$(python3 scripts/cv_inputs.py)
+          typst compile --root . $inputs cv/Shibo_Liu_CV.typ src/wasmJsMain/resources/Shibo_Liu_CV.pdf
+          typst compile --root . $inputs cv/Shibo_Liu_CV_zh.typ src/wasmJsMain/resources/Shibo_Liu_CV_zh.pdf
 
-      - name: Build
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: deno task astro build
+      - name: Build Kotlin/Wasm production bundle
+        run: ./gradlew wasmJsBrowserDistribution --no-daemon
 
-      - name: Verify LLM text files
+      - name: Verify static bundle
         run: |
-          test -s dist/llms.txt
-          test -s dist/llms-full.txt
+          dist_dir="build/dist/wasmJs/productionExecutable"
+          test -s "$dist_dir/index.html"
+          test -s "$dist_dir/portfolio.js"
+          test -s "$dist_dir/CNAME"
+          test -s "$dist_dir/llms.txt"
+          test -s "$dist_dir/Shibo_Liu_CV.pdf"
+          test -s "$dist_dir/Shibo_Liu_CV_zh.pdf"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: build/dist/wasmJs/productionExecutable
 
   deploy:
     needs: build
