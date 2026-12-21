@@ -78,43 +78,66 @@
         pointer-events: none;
       }
       .boot-title {
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 500;
         color: var(--boot-fg);
         letter-spacing: 0.01em;
       }
       .boot-status {
-        font-size: 12px;
+        font-size: 12.5px;
         font-weight: 400;
         color: var(--boot-muted);
         font-variant-numeric: tabular-nums;
-        min-height: 16px;
+        min-height: 18px;
       }
-      .boot-progress {
-        width: 168px;
-        height: 4px;
-        border-radius: 999px;
-        background: var(--boot-track);
-        overflow: hidden;
-        position: relative;
+      .m3-circular {
+        width: 44px;
+        height: 44px;
+        display: block;
       }
-      .boot-progress-fill {
-        width: 0%;
-        height: 100%;
-        border-radius: 999px;
-        background: var(--boot-bar);
-        transition: width 140ms ease-out;
+      .m3-circular[data-indeterminate="true"] {
+        animation: m3-rotate 1.4s linear infinite;
       }
-      .boot-progress[data-indeterminate="true"] .boot-progress-fill {
-        width: 42%;
-        animation: slide 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      .m3-circular-track {
+        fill: none;
+        stroke: var(--boot-track);
+        stroke-width: 4;
       }
-      @keyframes slide {
+      .m3-circular-arc {
+        fill: none;
+        stroke: var(--boot-bar);
+        stroke-width: 4;
+        stroke-linecap: round;
+        transform-origin: center;
+        transform: rotate(-90deg);
+        stroke-dasharray: 113.1;
+        stroke-dashoffset: 84;
+        transition: stroke-dashoffset 160ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .m3-circular[data-indeterminate="true"] .m3-circular-arc {
+        transition: none;
+        animation: m3-dash 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes m3-rotate {
         0% {
-          transform: translateX(-110%);
+          transform: rotate(0deg);
         }
         100% {
-          transform: translateX(240%);
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes m3-dash {
+        0% {
+          stroke-dasharray: 10 113.1;
+          stroke-dashoffset: 0;
+        }
+        50% {
+          stroke-dasharray: 76 113.1;
+          stroke-dashoffset: -28;
+        }
+        100% {
+          stroke-dasharray: 10 113.1;
+          stroke-dashoffset: -113.1;
         }
       }
       #dom-lightbox {
@@ -218,27 +241,35 @@
   </head>
   <body>
     <div id="boot-shell" aria-live="polite">
+      <svg
+        class="m3-circular"
+        id="boot-progress"
+        data-indeterminate="true"
+        viewBox="0 0 44 44"
+        aria-hidden="true"
+      >
+        <circle class="m3-circular-track" cx="22" cy="22" r="18" />
+        <circle class="m3-circular-arc" id="boot-progress-arc" cx="22" cy="22" r="18" />
+      </svg>
       <div class="boot-title">NihilDigit</div>
-      <div class="boot-progress" id="boot-progress" data-indeterminate="true">
-        <div class="boot-progress-fill" id="boot-progress-fill"></div>
-      </div>
-      <div class="boot-status" id="boot-status">Loading runtime...</div>
+      <div class="boot-status" id="boot-status">Loading...</div>
     </div>
     <script>
       (function () {
         var origFetch = window.fetch;
         if (typeof origFetch !== "function") return;
         var shell = document.getElementById("boot-shell");
-        var track = document.getElementById("boot-progress");
-        var fill = document.getElementById("boot-progress-fill");
+        var ring = document.getElementById("boot-progress");
+        var arc = document.getElementById("boot-progress-arc");
         var statusEl = document.getElementById("boot-status");
-        if (!shell || !track || !fill || !statusEl) return;
+        if (!shell || !ring || !arc || !statusEl) return;
 
         var isZh = (localStorage.getItem("portfolio-lang") === "zh") ||
           (!localStorage.getItem("portfolio-lang") &&
             ((navigator.language || "").toLowerCase().indexOf("zh") === 0));
-        statusEl.textContent = isZh ? "正在加载运行时..." : "Loading runtime...";
+        statusEl.textContent = isZh ? "正在准备页面..." : "Preparing page...";
 
+        var CIRCUMFERENCE = 2 * Math.PI * 18;
         var EXPECTED_WASM_BYTES = 11200000;
         var wasmLoaded = 0;
         var fontsLoaded = 0;
@@ -251,19 +282,18 @@
             window.fetch = origFetch;
             return;
           }
-          var pct = Math.min(96, Math.round((wasmLoaded / EXPECTED_WASM_BYTES) * 84) + Math.min(12, fontsLoaded * 2));
+          var pct = Math.min(98, Math.round((wasmLoaded / EXPECTED_WASM_BYTES) * 86) + Math.min(12, fontsLoaded * 2));
           if (pct > 3) {
-            track.setAttribute("data-indeterminate", "false");
-            fill.style.width = pct + "%";
+            ring.setAttribute("data-indeterminate", "false");
+            arc.style.strokeDasharray = CIRCUMFERENCE.toFixed(1);
+            arc.style.strokeDashoffset = (CIRCUMFERENCE * (1 - pct / 100)).toFixed(1);
           }
-          if (fontsLoaded > 0) {
+          if (pct >= 92) {
+            statusEl.textContent = isZh ? "即将呈现" : "Almost ready";
+          } else if (pct > 3) {
             statusEl.textContent = isZh
-              ? ("正在加载字体 " + pct + "%")
-              : ("Loading fonts " + pct + "%");
-          } else if (wasmLoaded > 0) {
-            statusEl.textContent = isZh
-              ? ("正在加载引擎 " + pct + "%")
-              : ("Loading engine " + pct + "%");
+              ? ("正在加载 " + pct + "%")
+              : ("Loading " + pct + "%");
           }
         }
 
