@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -305,15 +306,121 @@ internal fun SubtleExternalLink(
     }
 }
 
-@Composable
-fun HomePage(
+fun LazyListScope.homePageMobileItems(
     locale: AppLocale,
     sizeClass: PortfolioWidthClass,
-    anchors: SectionAnchorController,
     stats: LiveStats,
     emailCopied: Boolean,
     onCopyEmail: () -> Unit,
     onNavigate: (AppRoute) -> Unit,
+) {
+    item(key = "home_hero") {
+        Box(modifier = Modifier.widthIn(max = 940.dp).fillMaxWidth()) {
+            HomeHeroInfoBar(
+                locale = locale,
+                sizeClass = sizeClass,
+                emailCopied = emailCopied,
+                onCopyEmail = onCopyEmail,
+            )
+        }
+        Spacer(modifier = Modifier.height(28.dp))
+    }
+
+    item(key = "home_piko") {
+        Box(modifier = Modifier.widthIn(max = 940.dp).fillMaxWidth()) {
+            ClientProjectSection(
+                locale = locale,
+                sizeClass = sizeClass,
+                title = "Piko",
+                repoUrl = "https://github.com/NihilDigit/piko",
+                stars = stats.pikoStars,
+                forks = stats.pikoForks,
+                closedIssues = stats.pikoClosedIssues,
+                externalPrs = stats.pikoExternalPrs,
+                downloads = stats.pikoDownloads,
+                summaryParagraphs = pikoSummaryParagraphs(locale),
+                gallery = PortfolioContent.pikoGallery,
+                transparentStage = false,
+                links = listOf(ActionLink("GitHub", "GitHub", "https://github.com/NihilDigit/piko")),
+            )
+        }
+        SectionGap()
+    }
+
+    item(key = "home_bilby") {
+        Box(modifier = Modifier.widthIn(max = 940.dp).fillMaxWidth()) {
+            ClientProjectSection(
+                locale = locale,
+                sizeClass = sizeClass,
+                title = "Bilby",
+                repoUrl = "https://github.com/NihilDigit/Bilby",
+                stars = stats.bilbyStars,
+                forks = stats.bilbyForks,
+                closedIssues = stats.bilbyClosedIssues,
+                externalPrs = stats.bilbyExternalPrs,
+                downloads = stats.bilbyDownloads,
+                summaryParagraphs = bilbySummaryParagraphs(locale),
+                gallery = PortfolioContent.bilbyGallery,
+                transparentStage = true,
+                links = listOf(ActionLink("GitHub", "GitHub", "https://github.com/NihilDigit/Bilby")),
+            )
+        }
+        Spacer(modifier = Modifier.height(36.dp))
+    }
+
+    item(key = "home_animeko") {
+        Box(modifier = Modifier.widthIn(max = 940.dp).fillMaxWidth()) {
+            OpenSourceUnifiedSection(
+                locale = locale,
+                sizeClass = sizeClass,
+                stats = stats,
+            )
+        }
+        Spacer(modifier = Modifier.height(36.dp))
+    }
+
+    item(key = "home_research") {
+        Box(modifier = Modifier.widthIn(max = 940.dp).fillMaxWidth()) {
+            CaseStudyPairSection(
+                locale = locale,
+                isMultiColumn = sizeClass != PortfolioWidthClass.COMPACT,
+                onOpenTongXing = { onNavigate(AppRoute.TONGXING) },
+                onOpenAnvil = { onNavigate(AppRoute.ANVIL) },
+            )
+        }
+    }
+}
+
+private fun pikoSummaryParagraphs(locale: AppLocale): List<String> = if (locale == AppLocale.ZH) {
+    listOf(
+        "全平台开源 PikPak 客户端。不同于传统云盘的目录列表，面向影音场景设计了瀑布流与信息流预览视图，并针对桌面与移动设备提供贴合原生习惯的交互及媒体工具。",
+        "同步维护 GitHub Actions 自动构建与应用内增量更新，并通过多语言文档及 Telegram 频道与交流群持续响应用户反馈。",
+    )
+} else {
+    listOf(
+        "Open-source PikPak client across desktop and mobile. Moving beyond a conventional folder list, it designs waterfall and live-preview feed views for media-heavy cloud libraries, with input-native interactions and media tooling on every device.",
+        "Ships with GitHub Actions automated builds, in-app delta updates, multilingual docs, and active user support via a Telegram channel and community group.",
+    )
+}
+
+private fun bilbySummaryParagraphs(locale: AppLocale): List<String> = if (locale == AppLocale.ZH) {
+    listOf(
+        "跨端哔哩哔哩客户端。围绕主动订阅构建干净的观看流，把注意力留给真正关注的创作者与内容。",
+        "需要探索新内容时，通过按需调用的 Agent 结合简介与热评筛选候选视频。",
+    )
+} else {
+    listOf(
+        "Cross-platform Bilibili client built around intentional subscriptions, keeping attention on creators and topics the user chooses to follow.",
+        "When exploring new content, an on-demand Agent evaluates video descriptions and top comments to surface candidate picks.",
+    )
+}
+
+@Composable
+private fun HomeHeroInfoBar(
+    locale: AppLocale,
+    sizeClass: PortfolioWidthClass,
+    emailCopied: Boolean,
+    onCopyEmail: () -> Unit,
 ) {
     val primaryCvUrl = if (locale == AppLocale.ZH) "/Shibo_Liu_CV_zh.pdf" else "/Shibo_Liu_CV.pdf"
     val primaryCvLabel = if (locale == AppLocale.ZH) "简历 PDF" else "Resume PDF"
@@ -352,7 +459,6 @@ fun HomePage(
                         modifier = Modifier.size(14.dp),
                     )
                     Box(contentAlignment = Alignment.Center) {
-                        // Reserve constant width so clicking copy never shifts the Info Bar layout
                         Text(
                             text = PortfolioContent.PRIMARY_EMAIL,
                             style = MaterialTheme.typography.labelMedium,
@@ -400,7 +506,6 @@ fun HomePage(
         }
     }
 
-    // Slim M3 Info Bar: visually lighter (16dp radius, compact padding) than the 28dp work cards below
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.48f),
@@ -467,6 +572,24 @@ fun HomePage(
             }
         }
     }
+}
+
+@Composable
+fun HomePage(
+    locale: AppLocale,
+    sizeClass: PortfolioWidthClass,
+    anchors: SectionAnchorController,
+    stats: LiveStats,
+    emailCopied: Boolean,
+    onCopyEmail: () -> Unit,
+    onNavigate: (AppRoute) -> Unit,
+) {
+    HomeHeroInfoBar(
+        locale = locale,
+        sizeClass = sizeClass,
+        emailCopied = emailCopied,
+        onCopyEmail = onCopyEmail,
+    )
 
     Spacer(modifier = Modifier.height(28.dp))
 
@@ -481,17 +604,7 @@ fun HomePage(
         closedIssues = stats.pikoClosedIssues,
         externalPrs = stats.pikoExternalPrs,
         downloads = stats.pikoDownloads,
-        summaryParagraphs = if (locale == AppLocale.ZH) {
-            listOf(
-                "全平台开源 PikPak 客户端。不同于传统云盘的目录列表，面向影音场景设计了瀑布流与信息流预览视图，并针对桌面与移动设备提供贴合原生习惯的交互及媒体工具。",
-                "同步维护 GitHub Actions 自动构建与应用内增量更新，并通过多语言文档及 Telegram 频道与交流群持续响应用户反馈。",
-            )
-        } else {
-            listOf(
-                "Open-source PikPak client across desktop and mobile. Moving beyond a conventional folder list, it designs waterfall and live-preview feed views for media-heavy cloud libraries, with input-native interactions and media tooling on every device.",
-                "Ships with GitHub Actions automated builds, in-app delta updates, multilingual docs, and active user support via a Telegram channel and community group.",
-            )
-        },
+        summaryParagraphs = pikoSummaryParagraphs(locale),
         gallery = PortfolioContent.pikoGallery,
         transparentStage = false,
         links = listOf(
@@ -515,17 +628,7 @@ fun HomePage(
         closedIssues = stats.bilbyClosedIssues,
         externalPrs = stats.bilbyExternalPrs,
         downloads = stats.bilbyDownloads,
-        summaryParagraphs = if (locale == AppLocale.ZH) {
-            listOf(
-                "跨端哔哩哔哩客户端。围绕主动订阅构建干净的观看流，把注意力留给真正关注的创作者与内容。",
-                "需要探索新内容时，通过按需调用的 Agent 结合简介与热评筛选候选视频。",
-            )
-        } else {
-            listOf(
-                "Cross-platform Bilibili client built around intentional subscriptions, keeping attention on creators and topics the user chooses to follow.",
-                "When exploring new content, an on-demand Agent evaluates video descriptions and top comments to surface candidate picks.",
-            )
-        },
+        summaryParagraphs = bilbySummaryParagraphs(locale),
         gallery = PortfolioContent.bilbyGallery,
         transparentStage = true,
         links = listOf(
@@ -711,7 +814,7 @@ private fun ClientProjectSection(
                     HorizontalPager(
                         state = pagerState,
                         pageSpacing = 10.dp,
-                        beyondViewportPageCount = 1,
+                        beyondViewportPageCount = 0,
                         modifier = Modifier.fillMaxSize(),
                     ) { idx ->
                         val shot = gallery[idx]
@@ -1188,7 +1291,7 @@ private fun OpenSourceUnifiedSection(
                     HorizontalPager(
                         state = pagerState,
                         pageSpacing = 10.dp,
-                        beyondViewportPageCount = 1,
+                        beyondViewportPageCount = 0,
                         modifier = Modifier.fillMaxSize(),
                     ) { idx ->
                         val shot = gallery[idx]

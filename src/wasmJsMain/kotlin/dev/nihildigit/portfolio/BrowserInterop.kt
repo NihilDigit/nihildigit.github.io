@@ -205,7 +205,10 @@ suspend fun fetchText(url: String): String? = runCatching {
 // - Standard .jpg/.jpeg/.png bypass Canvas re-encoding completely (raw fetch -> Skia).
 // - .avif decodes via browser native decoder into viewport-capped high-quality WebP (10x faster &
 //   15x smaller than lossless PNG re-encoding, avoiding mobile main-thread stalls and GPU bloat).
-@JsFun("() => Math.min(window.innerWidth || 1024, 1920) <= 640 ? 1120 : 1920")
+@JsFun("() => Math.min(window.innerWidth || 1024, 1920) <= 640")
+private external fun jsIsCompactViewport(): Boolean
+
+@JsFun("() => Math.min(window.innerWidth || 1024, 1920) <= 640 ? 900 : 1920")
 private external fun jsAdaptiveImageMaxDim(): Int
 
 @JsFun(
@@ -295,6 +298,8 @@ fun ComposeAvifImage(
         Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
     }
 
+    val isCompactViewport = remember { runCatching { jsIsCompactViewport() }.getOrDefault(false) }
+
     Box(modifier = modifier.then(bgMod)) {
         Crossfade(targetState = bitmap, label = "avifFade") { loaded ->
             if (loaded != null) {
@@ -302,8 +307,8 @@ fun ComposeAvifImage(
                     bitmap = loaded,
                     contentDescription = alt,
                     contentScale = contentScale,
-                    // FilterQuality.Medium maps to Skia trilinear mipmap filtering (sharper for downscaled UI screenshots than High/cubic)
-                    filterQuality = FilterQuality.Medium,
+                    // Desktop: Medium (trilinear mipmap) for crisp downscaled UI; Mobile: Low (bilinear) avoids WebGL mipmap overhead
+                    filterQuality = if (isCompactViewport) FilterQuality.Low else FilterQuality.Medium,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

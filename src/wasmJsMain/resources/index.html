@@ -80,23 +80,33 @@
       .boot-title {
         font-size: 14px;
         font-weight: 500;
-        color: var(--boot-muted);
+        color: var(--boot-fg);
         letter-spacing: 0.01em;
       }
+      .boot-status {
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--boot-muted);
+        font-variant-numeric: tabular-nums;
+        min-height: 16px;
+      }
       .boot-progress {
-        width: 128px;
-        height: 3px;
+        width: 168px;
+        height: 4px;
         border-radius: 999px;
         background: var(--boot-track);
         overflow: hidden;
+        position: relative;
       }
-      .boot-progress::after {
-        content: "";
-        display: block;
-        width: 45%;
+      .boot-progress-fill {
+        width: 0%;
         height: 100%;
         border-radius: 999px;
         background: var(--boot-bar);
+        transition: width 140ms ease-out;
+      }
+      .boot-progress[data-indeterminate="true"] .boot-progress-fill {
+        width: 42%;
         animation: slide 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
       @keyframes slide {
@@ -209,8 +219,93 @@
   <body>
     <div id="boot-shell" aria-live="polite">
       <div class="boot-title">NihilDigit</div>
-      <div class="boot-progress"></div>
+      <div class="boot-progress" id="boot-progress" data-indeterminate="true">
+        <div class="boot-progress-fill" id="boot-progress-fill"></div>
+      </div>
+      <div class="boot-status" id="boot-status">Loading runtime...</div>
     </div>
+    <script>
+      (function () {
+        var origFetch = window.fetch;
+        if (typeof origFetch !== "function") return;
+        var shell = document.getElementById("boot-shell");
+        var track = document.getElementById("boot-progress");
+        var fill = document.getElementById("boot-progress-fill");
+        var statusEl = document.getElementById("boot-status");
+        if (!shell || !track || !fill || !statusEl) return;
+
+        var isZh = (localStorage.getItem("portfolio-lang") === "zh") ||
+          (!localStorage.getItem("portfolio-lang") &&
+            ((navigator.language || "").toLowerCase().indexOf("zh") === 0));
+        statusEl.textContent = isZh ? "正在加载运行时..." : "Loading runtime...";
+
+        var EXPECTED_WASM_BYTES = 11200000;
+        var wasmLoaded = 0;
+        var fontsLoaded = 0;
+        var active = true;
+
+        function renderProgress() {
+          if (!active) return;
+          if (shell.getAttribute("data-ready") === "true") {
+            active = false;
+            window.fetch = origFetch;
+            return;
+          }
+          var pct = Math.min(96, Math.round((wasmLoaded / EXPECTED_WASM_BYTES) * 84) + Math.min(12, fontsLoaded * 2));
+          if (pct > 3) {
+            track.setAttribute("data-indeterminate", "false");
+            fill.style.width = pct + "%";
+          }
+          if (fontsLoaded > 0) {
+            statusEl.textContent = isZh
+              ? ("正在加载字体 " + pct + "%")
+              : ("Loading fonts " + pct + "%");
+          } else if (wasmLoaded > 0) {
+            statusEl.textContent = isZh
+              ? ("正在加载引擎 " + pct + "%")
+              : ("Loading engine " + pct + "%");
+          }
+        }
+
+        window.fetch = function (input, init) {
+          var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+          if (!active || shell.getAttribute("data-ready") === "true") {
+            active = false;
+            window.fetch = origFetch;
+            return origFetch.apply(this, arguments);
+          }
+          var isWasm = url.indexOf(".wasm") !== -1;
+          var isFont = url.indexOf(".ttf") !== -1;
+          if (!isWasm && !isFont) {
+            return origFetch.apply(this, arguments);
+          }
+          return origFetch.apply(this, arguments).then(function (resp) {
+            if (isFont) {
+              fontsLoaded++;
+              renderProgress();
+              return resp;
+            }
+            if (!resp.ok || !resp.body || typeof resp.body.getReader !== "function") {
+              return resp;
+            }
+            var clone = resp.clone();
+            var reader = clone.body.getReader();
+            function pump() {
+              reader.read().then(function (chunk) {
+                if (chunk.done) return;
+                if (chunk.value) {
+                  wasmLoaded += chunk.value.byteLength || 0;
+                  renderProgress();
+                }
+                pump();
+              }).catch(function () {});
+            }
+            pump();
+            return resp;
+          });
+        };
+      })();
+    </script>
     <div id="ComposeTarget"></div>
     <div id="dom-lightbox" role="dialog" aria-modal="true" data-open="false">
       <button id="dom-lightbox-close" type="button" aria-label="Close">

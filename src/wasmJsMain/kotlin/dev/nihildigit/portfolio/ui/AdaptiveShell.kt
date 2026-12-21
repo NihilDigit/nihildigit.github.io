@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -115,6 +117,7 @@ fun SingleCanvasPortfolioFrame(
     onNavigate: (AppRoute) -> Unit,
     onToggleLocale: () -> Unit,
     onToggleDarkTheme: () -> Unit,
+    mobileHomeLazyContent: (LazyListScope.(sizeClass: PortfolioWidthClass) -> Unit)? = null,
     content: @Composable ColumnScope.(sizeClass: PortfolioWidthClass, anchors: SectionAnchorController) -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -175,20 +178,6 @@ fun SingleCanvasPortfolioFrame(
         }
     }
 
-    val activeAnchor by remember(scrollState) {
-        derivedStateOf {
-            if (scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - 48) {
-                HomeSectionAnchor.RESEARCH
-            } else {
-                val y = scrollState.value + 220
-                val ordered = HomeSectionAnchor.entries
-                    .mapNotNull { a -> anchors.offsets[a]?.let { a to it } }
-                    .sortedBy { it.second }
-                ordered.lastOrNull { y >= it.second }?.first ?: HomeSectionAnchor.PIKO
-            }
-        }
-    }
-
     val islandColor = if (darkTheme) {
         MaterialTheme.colorScheme.surfaceContainerLow
     } else {
@@ -207,6 +196,19 @@ fun SingleCanvasPortfolioFrame(
             .onSizeChanged { widthPx = it.width },
     ) {
         if (showRail) {
+            val activeAnchor by remember(scrollState) {
+                derivedStateOf {
+                    if (scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - 48) {
+                        HomeSectionAnchor.RESEARCH
+                    } else {
+                        val y = scrollState.value + 220
+                        val ordered = HomeSectionAnchor.entries
+                            .mapNotNull { a -> anchors.offsets[a]?.let { a to it } }
+                            .sortedBy { it.second }
+                        ordered.lastOrNull { y >= it.second }?.first ?: HomeSectionAnchor.PIKO
+                    }
+                }
+            }
             Row(modifier = Modifier.fillMaxSize()) {
                 // M3 Expressive desktop anchor rail sitting directly on the surface canvas
                 Column(
@@ -445,6 +447,85 @@ fun SingleCanvasPortfolioFrame(
             val horizontalPad = if (sizeClass == PortfolioWidthClass.MEDIUM) 24.dp else 16.dp
             val isFullBleedAbout = route == AppRoute.ABOUT
             var isRefreshing by remember { mutableStateOf(false) }
+            val mobileTopBar: @Composable () -> Unit = {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = if (isFullBleedAbout) horizontalPad else 0.dp)
+                        .height(56.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (route == AppRoute.HOME) {
+                        UnixBrandMark(route = route)
+                    } else {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .clickable { onNavigate(AppRoute.HOME) }
+                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                        ) {
+                            Icon(
+                                imageVector = PortfolioIcons.ArrowBack,
+                                contentDescription = if (locale == AppLocale.ZH) "返回首页" else "Back to work",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            EditorialText(
+                                text = if (locale == AppLocale.ZH) "返回首页" else "Work",
+                                style = MaterialTheme.typography.labelLargeEmphasized,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        TextButton(
+                            onClick = { onNavigate(if (route == AppRoute.ABOUT) AppRoute.HOME else AppRoute.ABOUT) },
+                            contentPadding = PaddingValues(horizontal = 12.dp),
+                            modifier = Modifier.height(40.dp),
+                        ) {
+                            EditorialText(
+                                text = if (route == AppRoute.ABOUT) {
+                                    if (locale == AppLocale.ZH) "作品" else "Work"
+                                } else {
+                                    if (locale == AppLocale.ZH) "关于" else "About"
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        TextButton(
+                            onClick = onToggleLocale,
+                            contentPadding = PaddingValues(horizontal = 12.dp),
+                            modifier = Modifier.height(40.dp),
+                        ) {
+                            EditorialText(
+                                text = if (locale == AppLocale.ZH) "EN" else "中文",
+                                style = MaterialTheme.typography.labelLargeEmphasized,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(
+                            onClick = onToggleDarkTheme,
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Icon(
+                                imageVector = if (darkTheme) PortfolioIcons.LightMode else PortfolioIcons.DarkMode,
+                                contentDescription = if (darkTheme) "Switch to light theme" else "Switch to dark theme",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
             PullToRefreshBox(
                 isRefreshing = isRefreshing,
                 onRefresh = {
@@ -453,107 +534,49 @@ fun SingleCanvasPortfolioFrame(
                 },
                 modifier = Modifier.fillMaxSize(),
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(scrollState),
-                    contentAlignment = Alignment.TopCenter,
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .widthIn(max = 940.dp)
-                            .fillMaxWidth()
-                            .padding(
-                                start = if (isFullBleedAbout) 0.dp else horizontalPad,
-                                end = if (isFullBleedAbout) 0.dp else horizontalPad,
-                                top = 16.dp,
-                                bottom = if (isFullBleedAbout) 0.dp else 56.dp,
-                            ),
+                if (route == AppRoute.HOME && mobileHomeLazyContent != null) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = horizontalPad,
+                            end = horizontalPad,
+                            top = 16.dp,
+                            bottom = 56.dp,
+                        ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        // Compact / Medium 56dp top bar
-                        Row(
+                        item(key = "mobile_top_bar") {
+                            Box(modifier = Modifier.widthIn(max = 940.dp).fillMaxWidth()) {
+                                mobileTopBar()
+                            }
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
+                        mobileHomeLazyContent(sizeClass)
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(scrollState),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        Column(
                             modifier = Modifier
+                                .widthIn(max = 940.dp)
                                 .fillMaxWidth()
-                                .padding(horizontal = if (isFullBleedAbout) horizontalPad else 0.dp)
-                                .height(56.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
+                                .padding(
+                                    start = if (isFullBleedAbout) 0.dp else horizontalPad,
+                                    end = if (isFullBleedAbout) 0.dp else horizontalPad,
+                                    top = 16.dp,
+                                    bottom = if (isFullBleedAbout) 0.dp else 56.dp,
+                                ),
                         ) {
-                        if (route == AppRoute.HOME) {
-                            UnixBrandMark(route = route)
-                        } else {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .clickable { onNavigate(AppRoute.HOME) }
-                                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                            ) {
-                                Icon(
-                                    imageVector = PortfolioIcons.ArrowBack,
-                                    contentDescription = if (locale == AppLocale.ZH) "返回首页" else "Back to work",
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                EditorialText(
-                                    text = if (locale == AppLocale.ZH) "返回首页" else "Work",
-                                    style = MaterialTheme.typography.labelLargeEmphasized,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
+                            mobileTopBar()
+                            Spacer(modifier = Modifier.height(if (isFullBleedAbout) 8.dp else 16.dp))
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                content(sizeClass, anchors)
                             }
                         }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            TextButton(
-                                onClick = { onNavigate(if (route == AppRoute.ABOUT) AppRoute.HOME else AppRoute.ABOUT) },
-                                contentPadding = PaddingValues(horizontal = 12.dp),
-                                modifier = Modifier.height(40.dp),
-                            ) {
-                                EditorialText(
-                                    text = if (route == AppRoute.ABOUT) {
-                                        if (locale == AppLocale.ZH) "作品" else "Work"
-                                    } else {
-                                        if (locale == AppLocale.ZH) "关于" else "About"
-                                    },
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            TextButton(
-                                onClick = onToggleLocale,
-                                contentPadding = PaddingValues(horizontal = 12.dp),
-                                modifier = Modifier.height(40.dp),
-                            ) {
-                                EditorialText(
-                                    text = if (locale == AppLocale.ZH) "EN" else "中文",
-                                    style = MaterialTheme.typography.labelLargeEmphasized,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            IconButton(
-                                onClick = onToggleDarkTheme,
-                                modifier = Modifier.size(40.dp),
-                            ) {
-                                Icon(
-                                    imageVector = if (darkTheme) PortfolioIcons.LightMode else PortfolioIcons.DarkMode,
-                                    contentDescription = if (darkTheme) "Switch to light theme" else "Switch to dark theme",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(if (isFullBleedAbout) 8.dp else 16.dp))
-                    SelectionContainer {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            content(sizeClass, anchors)
-                        }
-                    }
                     }
                 }
             }

@@ -30,6 +30,7 @@ import dev.nihildigit.portfolio.ui.AnvilPage
 import dev.nihildigit.portfolio.ui.HomePage
 import dev.nihildigit.portfolio.ui.SingleCanvasPortfolioFrame
 import dev.nihildigit.portfolio.ui.TongXingPage
+import dev.nihildigit.portfolio.ui.homePageMobileItems
 import kotlinx.browser.window
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -185,6 +186,16 @@ private fun PortfolioApp() {
                 val next = !darkTheme
                 darkTheme = next
                 persistDarkTheme(next)
+            },
+            mobileHomeLazyContent = { sizeClass ->
+                homePageMobileItems(
+                    locale = locale,
+                    sizeClass = sizeClass,
+                    stats = stats,
+                    emailCopied = emailCopied,
+                    onCopyEmail = triggerCopyEmail,
+                    onNavigate = goTo,
+                )
             },
         ) { sizeClass, anchors ->
             when (route) {
