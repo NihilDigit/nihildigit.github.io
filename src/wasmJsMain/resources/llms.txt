@@ -12,8 +12,8 @@
 ## Projects
 
 - Piko (https://github.com/NihilDigit/piko): Cross-platform open-source PikPak client built with Kotlin and Compose Multiplatform across Android, Windows, macOS, Linux, iOS, and iPadOS (1,934+ stars, 61,497+ package downloads, 52 closed issues, 9 external PRs merged), with CI releases and in-app delta updates.
-- Bilby (https://github.com/NihilDigit/Bilby): Subscription-only Bilibili client for Android and Windows x64/ARM64 (82+ stars, 2,588+ package downloads) that removes algorithmic feeds and trending tabs, featuring zero-reload switching between video and line-synced audio listening mode.
-- TongXing (https://nihildigit.dev/tongxing): Single-phone offline assistive obstacle warning (15 Hz Hexagon NPU, 35.16 ms mean) and local Qwen3-1.7B voice assistant (Adreno GPU) on Snapdragon 8 Gen 3. Project lead, 2026 Chinese Collegiate Computing Competition National Second Prize. Full technical report: https://nihildigit.dev/tongxing/tongxing-report.pdf
+- Bilby (https://github.com/NihilDigit/Bilby): Subscription-only Bilibili client for Android and Windows x64/ARM64 (82+ stars, 2,588+ package downloads) featuring zero-reload video/audio switching and an on-demand multi-step search Agent with 8 concurrent lookup tools, live step progress, and clickable citations.
+- TongXing (https://nihildigit.dev/tongxing): Single-phone offline assistive obstacle warning (15 Hz Hexagon NPU, 35.16 ms mean) and local Qwen3-1.7B voice Agent (Adreno GPU) on Snapdragon 8 Gen 3, lowering small-model cognitive load via 11 intent-level composite tools and layered KV-cache reuse. Project lead, 2026 Chinese Collegiate Computing Competition National Second Prize. Full technical report: https://nihildigit.dev/tongxing/tongxing-report.pdf
 - ANVIL (https://nihildigit.dev/anvil): Real-time 1080p60 mobile NPU video frame interpolation reusing H.264 decoder motion vectors with pure-convolution INT8 refinement (12.8 ms NPU inference, 28.4 ms median end-to-end in mpv-android; sole-author preprint arXiv:2603.26835).
 
 ## Open Source

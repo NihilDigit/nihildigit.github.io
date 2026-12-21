@@ -83,7 +83,7 @@
   ),
 )
 - *Heterogeneous runtime*: Runs 15 Hz obstacle perception on Hexagon NPU (35.16 ms mean), local Qwen3-1.7B on Adreno GPU, and offline ASR on CPU on one Snapdragon 8 Gen 3 phone, with safety-preemptive interruption.
-- *Perception & tools*: Segmentation-backed fallback detection and road-plane scale recovery; merges multi-step transit APIs into single semantic tools with short POI aliases for reliable 1.7B execution.
+- *On-device agent orchestration*: Reduces cognitive load for a 1.7B model within a 4K window by collapsing fragmented map, ride-hailing, and rail APIs into 11 intent-level composite tools, compacting tool outputs, and reusing layered KV-cache context to close offline tasks reliably.
 
 #cv-entry(
   title-link("https://github.com/NihilDigit/bilby", "Bilby"),
@@ -95,8 +95,8 @@
     stat-dl[#thousands(bilby-downloads) downloads],
   ),
 )
-- *Focused scope*: Targets Android and Windows x64/ARM64; strips algorithmic feeds and trending tabs to keep only subscriptions, watch-later queues, and collections.
-- *Audio-video switch*: Zero-reload switching between video and line-synced audio mode with background queues and sleep timer.
+- *Focused product*: Built for Android and Windows x64/ARM64; removes algorithmic feeds and trending tabs in favor of chronological subscriptions, with zero-reload switching between video and synced-caption audio.
+- *On-demand search agent*: Exposes 8 concurrent lookup tools (videos, creators, collections, and top comments) for active discovery, running side-by-side with standard search on wide screens with live step progress and clickable citations.
 
 #cv-section[Research & Publications]
 

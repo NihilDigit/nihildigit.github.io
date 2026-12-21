@@ -407,13 +407,13 @@ private fun pikoSummaryParagraphs(locale: AppLocale): List<String> = if (locale 
 
 private fun bilbySummaryParagraphs(locale: AppLocale): List<String> = if (locale == AppLocale.ZH) {
     listOf(
-        "跨端哔哩哔哩客户端。围绕主动订阅构建干净的观看流，把注意力留给真正关注的创作者与内容。",
-        "需要探索新内容时，通过按需调用的 Agent 结合简介与热评筛选候选视频。",
+        "跨端哔哩哔哩客户端。去掉算法推荐与热搜，用按时间序展开的主动订阅流承载日常观看，把注意力留给真正关注的创作者。",
+        "需要探索新内容时，按需触发的多步检索 Agent 可并发查阅视频、UP 主、合集与热评，在宽屏下与常规搜索并排对照，实时展示检索过程并附带可点击的出处角标。",
     )
 } else {
     listOf(
-        "Cross-platform Bilibili client built around intentional subscriptions, keeping attention on creators and topics the user chooses to follow.",
-        "When exploring new content, an on-demand Agent evaluates video descriptions and top comments to surface candidate picks.",
+        "Cross-platform Bilibili client. Removes algorithmic feeds and trending tabs in favor of a chronological subscription feed, keeping attention on chosen creators.",
+        "For active discovery, an on-demand multi-step search Agent queries videos, creators, collections, and top comments concurrently, running side-by-side with standard search on wide screens with live step progress and clickable citations.",
     )
 }
 
@@ -1610,14 +1610,14 @@ private fun CaseStudyPairSection(
                 "Chinese Collegiate Computing Competition 2nd Prize"
             }
             val tongXingHighlight = if (locale == AppLocale.ZH) {
-                "单部手机 15 Hz 离线避障与 1.7B 本地语音助手"
+                "单部手机 15 Hz 离线避障与端侧 1.7B 语音 Agent"
             } else {
-                "15 Hz offline obstacle warning and local 1.7B voice assistant"
+                "15 Hz offline obstacle warning and on-device 1.7B voice Agent"
             }
             val tongXingSummary = if (locale == AppLocale.ZH) {
-                "无需专用穿戴硬件，手机挂在胸前即可离线并行运行实时避障与本地语音交互，内含 4 段实机路测演示。"
+                "无需专用穿戴硬件，在普通手机上离线并行运行视觉避障与本地语音助理；通过面向意图收拢工具暴露面与分层管理上下文，降低 1.7B 小模型的认知负荷，稳定闭环导航、打车与查票任务。"
             } else {
-                "Runs real-time obstacle warning and local voice tasks on a single standard Android phone, with 4 real-road demos."
+                "Runs real-time obstacle warning and a local voice agent on one standard phone; lowers 1.7B model cognitive load via intent-level tool convergence and layered context reuse to close navigation, ride-hailing, and rail tasks."
             }
             val anvilMeta = if (locale == AppLocale.ZH) "独立一作 arXiv:2603.26835" else "Sole-author arXiv:2603.26835"
             val anvilHighlight = if (locale == AppLocale.ZH) {
