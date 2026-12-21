@@ -58,7 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -100,6 +100,7 @@ internal fun ConnectedTabPills(
     labels: List<String>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
+    uniformCorners: Boolean = false,
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -109,6 +110,7 @@ internal fun ConnectedTabPills(
         labels.forEachIndexed { idx, label ->
             val selected = idx == selectedIndex
             val shapes = when {
+                uniformCorners -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 idx == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                 idx == last -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                 else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
@@ -610,7 +612,7 @@ fun HomePage(
         links = listOf(
             ActionLink("GitHub", "GitHub", "https://github.com/NihilDigit/piko"),
         ),
-        modifier = Modifier.onGloballyPositioned {
+        modifier = Modifier.onPlaced {
             anchors.recordOffset(HomeSectionAnchor.PIKO, it.positionInParent().y.toInt())
         },
     )
@@ -634,7 +636,7 @@ fun HomePage(
         links = listOf(
             ActionLink("GitHub", "GitHub", "https://github.com/NihilDigit/Bilby"),
         ),
-        modifier = Modifier.onGloballyPositioned {
+        modifier = Modifier.onPlaced {
             anchors.recordOffset(HomeSectionAnchor.BILBY, it.positionInParent().y.toInt())
         },
     )
@@ -646,7 +648,7 @@ fun HomePage(
         locale = locale,
         sizeClass = sizeClass,
         stats = stats,
-        modifier = Modifier.onGloballyPositioned {
+        modifier = Modifier.onPlaced {
             anchors.recordOffset(HomeSectionAnchor.OPEN_SOURCE, it.positionInParent().y.toInt())
         },
     )
@@ -659,7 +661,7 @@ fun HomePage(
         isMultiColumn = sizeClass != PortfolioWidthClass.COMPACT,
         onOpenTongXing = { onNavigate(AppRoute.TONGXING) },
         onOpenAnvil = { onNavigate(AppRoute.ANVIL) },
-        modifier = Modifier.onGloballyPositioned {
+        modifier = Modifier.onPlaced {
             anchors.recordOffset(HomeSectionAnchor.RESEARCH, it.positionInParent().y.toInt())
         },
     )
@@ -1428,6 +1430,7 @@ private fun OpenSourceUnifiedSection(
                     ConnectedTabPills(
                         labels = if (locale == AppLocale.ZH) listOf("按改动量", "按时间") else listOf("Largest diff", "Recent"),
                         selectedIndex = if (sortByDiff) 0 else 1,
+                        uniformCorners = isCompact,
                         onSelect = { sortByDiff = (it == 0) },
                     )
                 }
@@ -1438,6 +1441,7 @@ private fun OpenSourceUnifiedSection(
                             item = item,
                             index = idx,
                             count = visiblePrs.size,
+                            uniformCorners = isCompact,
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                         )
                     }
@@ -1481,12 +1485,18 @@ private fun SegmentedPrItem(
     item: ContributionItem,
     index: Int,
     count: Int,
+    uniformCorners: Boolean,
     containerColor: Color = cardSurfaceColor(),
 ) {
     val primaryHref = item.links.firstOrNull()?.href
     SegmentedListItem(
         onClick = { primaryHref?.let { openExternalUrl(it) } },
-        shapes = ListItemDefaults.segmentedShapes(index, count),
+        // Asymmetric end caps require a separate Skia path shader on first scroll.
+        shapes = if (uniformCorners) {
+            ListItemDefaults.segmentedShapes(1, 3)
+        } else {
+            ListItemDefaults.segmentedShapes(index, count)
+        },
         colors = ListItemDefaults.segmentedColors(
             containerColor = containerColor,
         ),
@@ -1712,7 +1722,7 @@ private fun CaseStudyCard(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             ComposeAvifImage(
-                src = posterSrc,
+                src = if (equalHeight) posterSrc else posterSrc.removeSuffix(".jpg") + ".800.webp",
                 alt = title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

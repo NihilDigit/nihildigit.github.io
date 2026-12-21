@@ -24,6 +24,9 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.HtmlElementView
 import kotlinx.browser.document
@@ -201,56 +204,10 @@ suspend fun fetchText(url: String): String? = runCatching {
     (response.text() as Promise<JsAny>).await<JsAny>().toString()
 }.getOrNull()
 
-// Fast browser-native image fetch & decode:
-// - Standard .jpg/.jpeg/.png bypass Canvas re-encoding completely (raw fetch -> Skia).
-// - .avif decodes via browser native decoder into viewport-capped high-quality WebP (10x faster &
-//   15x smaller than lossless PNG re-encoding, avoiding mobile main-thread stalls and GPU bloat).
-@JsFun("() => Math.min(window.innerWidth || 1024, 1920) <= 640")
-private external fun jsIsCompactViewport(): Boolean
-
-@JsFun("() => Math.min(window.innerWidth || 1024, 1920) <= 640 ? 900 : 1920")
-private external fun jsAdaptiveImageMaxDim(): Int
-
 @JsFun(
     """(src) => fetch(src).then(r => r.ok ? r.arrayBuffer() : null).then(b => b ? new Uint8Array(b) : null).catch(() => null)"""
 )
 private external fun jsFetchRawBytes(src: String): Promise<Uint8Array?>
-
-@JsFun(
-    """(src, maxDim) => new Promise((resolve) => {
-    const img = new Image();
-    img.decoding = 'async';
-    img.crossOrigin = 'anonymous';
-    img.onload = async () => {
-        try {
-            if (img.decode) { try { await img.decode(); } catch (_) {} }
-            const nw = img.naturalWidth || 1;
-            const nh = img.naturalHeight || 1;
-            const scale = Math.min(1, maxDim / Math.max(nw, nh));
-            const w = Math.max(1, Math.round(nw * scale));
-            const h = Math.max(1, Math.round(nh * scale));
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) { resolve(null); return; }
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(img, 0, 0, w, h);
-            canvas.toBlob(async (blob) => {
-                if (!blob) { resolve(null); return; }
-                const buf = await blob.arrayBuffer();
-                resolve(new Uint8Array(buf));
-            }, 'image/webp', 0.94);
-        } catch (_) {
-            resolve(null);
-        }
-    };
-    img.onerror = () => resolve(null);
-    img.src = src;
-})"""
-)
-private external fun jsDecodeAvifToWebpBytes(src: String, maxDim: Int): Promise<Uint8Array?>
 
 private val decodedBitmapCache = HashMap<String, ImageBitmap>()
 private val decodeConcurrencyGate = Semaphore(2)
@@ -259,13 +216,8 @@ suspend fun loadCachedAvifBitmap(src: String): ImageBitmap? {
     decodedBitmapCache[src]?.let { return it }
     return decodeConcurrencyGate.withPermit {
         decodedBitmapCache[src]?.let { return@withPermit it }
-        val lower = src.lowercase()
-        val u8 = if (lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png")) {
-            runCatching { jsFetchRawBytes(src).await<Uint8Array?>() }.getOrNull()
-        } else {
-            val maxDim = runCatching { jsAdaptiveImageMaxDim() }.getOrDefault(1440)
-            runCatching { jsDecodeAvifToWebpBytes(src, maxDim).await<Uint8Array?>() }.getOrNull()
-        } ?: return@withPermit null
+        val u8 = runCatching { jsFetchRawBytes(src).await<Uint8Array?>() }
+            .getOrNull() ?: return@withPermit null
         val len = u8.length
         if (len <= 0) return@withPermit null
         val bytes = ByteArray(len) { idx -> u8[idx] }
@@ -284,11 +236,30 @@ fun ComposeAvifImage(
     contentScale: ContentScale = ContentScale.Crop,
     transparentStage: Boolean = false,
 ) {
-    var bitmap by remember(src) { mutableStateOf(decodedBitmapCache[src]) }
+    val compact = window.innerWidth <= 640
+    val preview = if (src.endsWith(".avif")) {
+        val size = if (compact) 900 else 1440
+        "${src.removeSuffix(".avif")}.$size.webp"
+    } else {
+        src
+    }
+    var bitmap by remember(preview) { mutableStateOf(decodedBitmapCache[preview]) }
 
-    LaunchedEffect(src) {
-        if (bitmap == null) {
-            bitmap = loadCachedAvifBitmap(src)
+    var ready by remember(preview, compact) { mutableStateOf(!compact || bitmap != null) }
+    val preload = if (ready) {
+        Modifier
+    } else {
+        val density = LocalDensity.current.density
+        Modifier.onGloballyPositioned { coordinates ->
+            // Start one screen ahead, then detach the position observer.
+            val top = coordinates.positionInRoot().y
+            val height = window.innerHeight * density
+            if (top < 2 * height && top + coordinates.size.height > -height) ready = true
+        }
+    }
+    if (ready && bitmap == null) {
+        LaunchedEffect(preview) {
+            bitmap = loadCachedAvifBitmap(preview)
         }
     }
 
@@ -298,20 +269,22 @@ fun ComposeAvifImage(
         Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
     }
 
-    val isCompactViewport = remember { runCatching { jsIsCompactViewport() }.getOrDefault(false) }
-
-    Box(modifier = modifier.then(bgMod)) {
-        Crossfade(targetState = bitmap, label = "avifFade") { loaded ->
+    Box(modifier = modifier.then(bgMod).then(preload)) {
+        val content: @Composable (ImageBitmap?) -> Unit = { loaded ->
             if (loaded != null) {
                 Image(
                     bitmap = loaded,
                     contentDescription = alt,
                     contentScale = contentScale,
-                    // Desktop: Medium (trilinear mipmap) for crisp downscaled UI; Mobile: Low (bilinear) avoids WebGL mipmap overhead
-                    filterQuality = if (isCompactViewport) FilterQuality.Low else FilterQuality.Medium,
+                    filterQuality = FilterQuality.Low,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+        }
+        if (compact) {
+            content(bitmap)
+        } else {
+            Crossfade(targetState = bitmap, label = "avifFade", content = content)
         }
     }
 }

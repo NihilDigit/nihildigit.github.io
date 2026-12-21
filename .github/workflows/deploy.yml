@@ -31,6 +31,8 @@ jobs:
           distribution: temurin
           java-version: "25"
 
+      - uses: astral-sh/setup-uv@v6
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 

@@ -8,7 +8,7 @@ Personal portfolio and bilingual Typst CV for **NihilDigit**, built with Kotlin 
 
 - `src/wasmJsMain/kotlin/dev/nihildigit/portfolio/`: Compose Web (`wasmJs`) application:
   - `Main.kt`: `ComposeViewport` entrypoint, font preloading, pathname/hash routing (`/`, `/tongxing`, `/anvil`, `/about`), and live GitHub stats hydration.
-  - `BrowserInterop.kt`: Browser-composited `<img>` / `<video>` wrappers, lossless image decoding, minimal DOM lightbox overlay, locale/theme persistence, and clipboard interop.
+  - `BrowserInterop.kt`: Browser-composited `<img>` / `<video>` wrappers, cached preview decoding, minimal DOM lightbox overlay, locale/theme persistence, and clipboard interop.
   - `theme/PortfolioTheme.kt` & `theme/CjkTypography.kt`: Material 3 Expressive light/dark palette, shapes, motion scheme, 30-step typography, and CLREQ dual-face CJK text composer (`Google Sans` + `HarmonyOS Sans SC`).
   - `ui/AdaptiveShell.kt`: Responsive single-canvas island frame (`SingleCanvasPortfolioFrame`, Compact/Medium/Expanded breakpoints), fish-style path prompt, and scroll restoration.
   - `ui/Screens.kt`: Unified homepage (`Piko`, `Bilby`, `open-ani / animeko`, and `TongXing` / `ANVIL` cards) using M3 Expressive `HorizontalUncontainedCarousel`, `SegmentedListItem`, and connected `ToggleButton`s.
@@ -23,7 +23,7 @@ Personal portfolio and bilingual Typst CV for **NihilDigit**, built with Kotlin 
 
 ## Build & Development Commands
 
-Use the Gradle wrapper (`./gradlew` or `.\gradlew.bat`) and Typst:
+Use the Gradle wrapper (`./gradlew` or `.\gradlew.bat`), uv and Typst. Gradle runs `scripts/media_previews.py` through uv to generate WebP previews from AVIF files in `src/wasmJsMain/resources/media`. Playback and the lightbox use the originals.
 
 ```bash
 ./gradlew compileKotlinWasmJs          # type-check and compile Kotlin/Wasm sources

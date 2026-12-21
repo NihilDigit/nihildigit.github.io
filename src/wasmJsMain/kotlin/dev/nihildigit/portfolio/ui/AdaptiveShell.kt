@@ -202,10 +202,9 @@ fun SingleCanvasPortfolioFrame(
                         HomeSectionAnchor.RESEARCH
                     } else {
                         val y = scrollState.value + 220
-                        val ordered = HomeSectionAnchor.entries
-                            .mapNotNull { a -> anchors.offsets[a]?.let { a to it } }
-                            .sortedBy { it.second }
-                        ordered.lastOrNull { y >= it.second }?.first ?: HomeSectionAnchor.PIKO
+                        HomeSectionAnchor.entries.lastOrNull { anchor ->
+                            (anchors.offsets[anchor] ?: Int.MAX_VALUE) <= y
+                        } ?: HomeSectionAnchor.PIKO
                     }
                 }
             }

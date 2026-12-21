@@ -12,6 +12,18 @@ compose.resources {
     packageOfResClass = "dev.nihildigit.portfolio.resources"
 }
 
+val mediaPreviews by tasks.registering(Exec::class) {
+    val output = layout.buildDirectory.dir("generated/mediaPreviews")
+    inputs.file("scripts/media_previews.py")
+    inputs.files(fileTree("src/wasmJsMain/resources/media") { include("**/*.avif") })
+    inputs.files(
+        "src/wasmJsMain/resources/tongxing/posters/street.jpg",
+        "src/wasmJsMain/resources/anvil/figures/qualitative.jpg",
+    )
+    outputs.dir(output)
+    commandLine("uv", "run", "scripts/media_previews.py", output.get().asFile)
+}
+
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
@@ -34,6 +46,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
         }
+        wasmJsMain.get().resources.srcDir(mediaPreviews)
         wasmJsMain.dependencies {
             implementation(libs.kotlinx.browser)
         }
