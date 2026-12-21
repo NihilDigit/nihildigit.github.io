@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -693,164 +695,321 @@ private fun ClientProjectSection(
             // with optical nested corner radius (28dp Surface - 24dp pad -> 20dp largeIncreased).
             // Driven by floating left/right overlay arrows, drag, or clicking the peeking slide.
             val slideBadgeSurface = MaterialTheme.colorScheme.surfaceContainerLow
+            val isCompact = sizeClass == PortfolioWidthClass.COMPACT
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(mediaHeight),
             ) {
-                HorizontalMultiBrowseCarousel(
-                    state = carouselState,
-                    preferredItemWidth = itemWidth,
-                    itemSpacing = 12.dp,
-                    minSmallItemWidth = 64.dp,
-                    maxSmallItemWidth = 172.dp,
-                    flingBehavior = CarouselDefaults.singleAdvanceFlingBehavior(state = carouselState),
-                    modifier = Modifier.fillMaxSize(),
-                ) { idx ->
-                    val shot = gallery[idx]
-                    val shotUrl = shot.url(locale, dark)
-                    val isAnimated = shotUrl.contains("/piko/feed")
-                    val isPlayingHere = isAnimated && playingAnimatedSlide == idx
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .maskClip(MaterialTheme.shapes.largeIncreased)
-                            .clickable {
-                                if (idx != carouselState.currentItem) {
-                                    playingAnimatedSlide = null
-                                    scope.launch { carouselState.animateScrollToItem(idx) }
-                                } else if (isAnimated) {
-                                    playingAnimatedSlide = if (isPlayingHere) null else idx
-                                } else {
-                                    openDomLightbox(
-                                        src = shotUrl,
-                                        title = "$title — ${shot.label(locale)}",
-                                        closeText = closeText,
-                                    )
-                                }
-                            },
-                    ) {
-                        if (isPlayingHere) {
-                            NativeMediaImage(
-                                src = shotUrl,
-                                alt = "$title — ${shot.label(locale)}",
-                                cornerRadiusDp = 20,
-                                fitContain = transparentStage,
-                                transparentStage = transparentStage,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        } else {
-                            ComposeAvifImage(
-                                src = shotUrl,
-                                alt = "$title — ${shot.label(locale)}",
-                                contentScale = if (transparentStage) ContentScale.Fit else ContentScale.Crop,
-                                transparentStage = transparentStage,
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                if (isCompact) {
+                    val pagerState = rememberPagerState(pageCount = { gallery.size })
+                    LaunchedEffect(pagerState.currentPage) {
+                        if (playingAnimatedSlide != null && playingAnimatedSlide != pagerState.currentPage) {
+                            playingAnimatedSlide = null
                         }
-
-                        if (isAnimated && !isPlayingHere) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = Color.Black.copy(alpha = 0.64f),
-                                    shadowElevation = 6.dp,
-                                    modifier = Modifier.size(60.dp),
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = PortfolioIcons.PlayArrow,
-                                            contentDescription = if (locale == AppLocale.ZH) "播放动图" else "Play animation",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(30.dp),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        if (isPlayingHere) {
-                            Row(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Surface(
-                                    onClick = { playingAnimatedSlide = null },
-                                    shape = CircleShape,
-                                    color = Color.Black.copy(alpha = 0.62f),
-                                    modifier = Modifier.size(34.dp),
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = PortfolioIcons.Pause,
-                                            contentDescription = if (locale == AppLocale.ZH) "暂停" else "Pause",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(16.dp),
-                                        )
-                                    }
-                                }
-                                Surface(
-                                    onClick = {
+                    }
+                    HorizontalPager(
+                        state = pagerState,
+                        pageSpacing = 10.dp,
+                        beyondViewportPageCount = 1,
+                        modifier = Modifier.fillMaxSize(),
+                    ) { idx ->
+                        val shot = gallery[idx]
+                        val shotUrl = shot.url(locale, dark)
+                        val isAnimated = shotUrl.contains("/piko/feed")
+                        val isPlayingHere = isAnimated && playingAnimatedSlide == idx
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(MaterialTheme.shapes.largeIncreased)
+                                .clickable {
+                                    if (isAnimated) {
+                                        playingAnimatedSlide = if (isPlayingHere) null else idx
+                                    } else {
                                         openDomLightbox(
                                             src = shotUrl,
                                             title = "$title — ${shot.label(locale)}",
                                             closeText = closeText,
                                         )
-                                    },
-                                    shape = CircleShape,
-                                    color = Color.Black.copy(alpha = 0.62f),
-                                    modifier = Modifier.size(34.dp),
+                                    }
+                                },
+                        ) {
+                            if (isPlayingHere) {
+                                NativeMediaImage(
+                                    src = shotUrl,
+                                    alt = "$title — ${shot.label(locale)}",
+                                    cornerRadiusDp = 20,
+                                    fitContain = transparentStage,
+                                    transparentStage = transparentStage,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            } else {
+                                ComposeAvifImage(
+                                    src = shotUrl,
+                                    alt = "$title — ${shot.label(locale)}",
+                                    contentScale = if (transparentStage) ContentScale.Fit else ContentScale.Crop,
+                                    transparentStage = transparentStage,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+
+                            if (isAnimated && !isPlayingHere) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center,
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = PortfolioIcons.OpenInFull,
-                                            contentDescription = if (locale == AppLocale.ZH) "放大查看" else "Open fullscreen",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(16.dp),
-                                        )
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = Color.Black.copy(alpha = 0.64f),
+                                        shadowElevation = 6.dp,
+                                        modifier = Modifier.size(56.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = PortfolioIcons.PlayArrow,
+                                                contentDescription = if (locale == AppLocale.ZH) "播放动图" else "Play animation",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(28.dp),
+                                            )
+                                        }
                                     }
                                 }
                             }
-                        }
 
-                        Surface(
-                            shape = CircleShape,
-                            color = slideBadgeSurface.copy(alpha = 0.92f),
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(12.dp),
-                        ) {
-                            EditorialText(
-                                text = shot.label(locale),
-                                style = MaterialTheme.typography.labelMediumEmphasized,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                            )
+                            if (isPlayingHere) {
+                                Row(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Surface(
+                                        onClick = { playingAnimatedSlide = null },
+                                        shape = CircleShape,
+                                        color = Color.Black.copy(alpha = 0.62f),
+                                        modifier = Modifier.size(34.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = PortfolioIcons.Pause,
+                                                contentDescription = if (locale == AppLocale.ZH) "暂停" else "Pause",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        }
+                                    }
+                                    Surface(
+                                        onClick = {
+                                            openDomLightbox(
+                                                src = shotUrl,
+                                                title = "$title — ${shot.label(locale)}",
+                                                closeText = closeText,
+                                            )
+                                        },
+                                        shape = CircleShape,
+                                        color = Color.Black.copy(alpha = 0.62f),
+                                        modifier = Modifier.size(34.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = PortfolioIcons.OpenInFull,
+                                                contentDescription = if (locale == AppLocale.ZH) "放大查看" else "Open fullscreen",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Surface(
+                                shape = CircleShape,
+                                color = slideBadgeSurface.copy(alpha = 0.92f),
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(12.dp),
+                            ) {
+                                EditorialText(
+                                    text = shot.label(locale),
+                                    style = MaterialTheme.typography.labelMediumEmphasized,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                )
+                            }
                         }
                     }
-                }
 
-                CarouselFloatingNavButtons(
-                    locale = locale,
-                    canGoPrev = carouselState.currentItem > 0,
-                    canGoNext = carouselState.currentItem < gallery.lastIndex,
-                    onPrev = {
-                        playingAnimatedSlide = null
-                        val prev = (carouselState.currentItem - 1).coerceAtLeast(0)
-                        scope.launch { carouselState.animateScrollToItem(prev) }
-                    },
-                    onNext = {
-                        playingAnimatedSlide = null
-                        val next = (carouselState.currentItem + 1).coerceAtMost(gallery.lastIndex)
-                        scope.launch { carouselState.animateScrollToItem(next) }
-                    },
-                )
+                    CarouselFloatingNavButtons(
+                        locale = locale,
+                        canGoPrev = pagerState.currentPage > 0,
+                        canGoNext = pagerState.currentPage < gallery.lastIndex,
+                        onPrev = {
+                            playingAnimatedSlide = null
+                            val prev = (pagerState.currentPage - 1).coerceAtLeast(0)
+                            scope.launch { pagerState.animateScrollToPage(prev) }
+                        },
+                        onNext = {
+                            playingAnimatedSlide = null
+                            val next = (pagerState.currentPage + 1).coerceAtMost(gallery.lastIndex)
+                            scope.launch { pagerState.animateScrollToPage(next) }
+                        },
+                    )
+                } else {
+                    HorizontalMultiBrowseCarousel(
+                        state = carouselState,
+                        preferredItemWidth = itemWidth,
+                        itemSpacing = 12.dp,
+                        minSmallItemWidth = 64.dp,
+                        maxSmallItemWidth = 172.dp,
+                        flingBehavior = CarouselDefaults.singleAdvanceFlingBehavior(state = carouselState),
+                        modifier = Modifier.fillMaxSize(),
+                    ) { idx ->
+                        val shot = gallery[idx]
+                        val shotUrl = shot.url(locale, dark)
+                        val isAnimated = shotUrl.contains("/piko/feed")
+                        val isPlayingHere = isAnimated && playingAnimatedSlide == idx
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .maskClip(MaterialTheme.shapes.largeIncreased)
+                                .clickable {
+                                    if (idx != carouselState.currentItem) {
+                                        playingAnimatedSlide = null
+                                        scope.launch { carouselState.animateScrollToItem(idx) }
+                                    } else if (isAnimated) {
+                                        playingAnimatedSlide = if (isPlayingHere) null else idx
+                                    } else {
+                                        openDomLightbox(
+                                            src = shotUrl,
+                                            title = "$title — ${shot.label(locale)}",
+                                            closeText = closeText,
+                                        )
+                                    }
+                                },
+                        ) {
+                            if (isPlayingHere) {
+                                NativeMediaImage(
+                                    src = shotUrl,
+                                    alt = "$title — ${shot.label(locale)}",
+                                    cornerRadiusDp = 20,
+                                    fitContain = transparentStage,
+                                    transparentStage = transparentStage,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            } else {
+                                ComposeAvifImage(
+                                    src = shotUrl,
+                                    alt = "$title — ${shot.label(locale)}",
+                                    contentScale = if (transparentStage) ContentScale.Fit else ContentScale.Crop,
+                                    transparentStage = transparentStage,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+
+                            if (isAnimated && !isPlayingHere) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = Color.Black.copy(alpha = 0.64f),
+                                        shadowElevation = 6.dp,
+                                        modifier = Modifier.size(60.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = PortfolioIcons.PlayArrow,
+                                                contentDescription = if (locale == AppLocale.ZH) "播放动图" else "Play animation",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(30.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (isPlayingHere) {
+                                Row(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Surface(
+                                        onClick = { playingAnimatedSlide = null },
+                                        shape = CircleShape,
+                                        color = Color.Black.copy(alpha = 0.62f),
+                                        modifier = Modifier.size(34.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = PortfolioIcons.Pause,
+                                                contentDescription = if (locale == AppLocale.ZH) "暂停" else "Pause",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        }
+                                    }
+                                    Surface(
+                                        onClick = {
+                                            openDomLightbox(
+                                                src = shotUrl,
+                                                title = "$title — ${shot.label(locale)}",
+                                                closeText = closeText,
+                                            )
+                                        },
+                                        shape = CircleShape,
+                                        color = Color.Black.copy(alpha = 0.62f),
+                                        modifier = Modifier.size(34.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = PortfolioIcons.OpenInFull,
+                                                contentDescription = if (locale == AppLocale.ZH) "放大查看" else "Open fullscreen",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Surface(
+                                shape = CircleShape,
+                                color = slideBadgeSurface.copy(alpha = 0.92f),
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(12.dp),
+                            ) {
+                                EditorialText(
+                                    text = shot.label(locale),
+                                    style = MaterialTheme.typography.labelMediumEmphasized,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    CarouselFloatingNavButtons(
+                        locale = locale,
+                        canGoPrev = carouselState.currentItem > 0,
+                        canGoNext = carouselState.currentItem < gallery.lastIndex,
+                        onPrev = {
+                            playingAnimatedSlide = null
+                            val prev = (carouselState.currentItem - 1).coerceAtLeast(0)
+                            scope.launch { carouselState.animateScrollToItem(prev) }
+                        },
+                        onNext = {
+                            playingAnimatedSlide = null
+                            val next = (carouselState.currentItem + 1).coerceAtMost(gallery.lastIndex)
+                            scope.launch { carouselState.animateScrollToItem(next) }
+                        },
+                    )
+                }
             }
         }
     }
@@ -1018,75 +1177,137 @@ private fun OpenSourceUnifiedSection(
             }
 
             val slideBadgeSurface = MaterialTheme.colorScheme.surfaceContainerLow
+            val isCompact = sizeClass == PortfolioWidthClass.COMPACT
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(mediaHeight),
             ) {
-                HorizontalMultiBrowseCarousel(
-                    state = carouselState,
-                    preferredItemWidth = itemWidth,
-                    itemSpacing = 12.dp,
-                    minSmallItemWidth = 64.dp,
-                    maxSmallItemWidth = 172.dp,
-                    flingBehavior = CarouselDefaults.singleAdvanceFlingBehavior(state = carouselState),
-                    modifier = Modifier.fillMaxSize(),
-                ) { idx ->
-                    val shot = gallery[idx]
-                    val shotUrl = shot.url(locale, dark)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .maskClip(MaterialTheme.shapes.largeIncreased)
-                            .clickable {
-                                if (idx != carouselState.currentItem) {
-                                    scope.launch { carouselState.animateScrollToItem(idx) }
-                                } else {
+                if (isCompact) {
+                    val pagerState = rememberPagerState(pageCount = { gallery.size })
+                    HorizontalPager(
+                        state = pagerState,
+                        pageSpacing = 10.dp,
+                        beyondViewportPageCount = 1,
+                        modifier = Modifier.fillMaxSize(),
+                    ) { idx ->
+                        val shot = gallery[idx]
+                        val shotUrl = shot.url(locale, dark)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(MaterialTheme.shapes.largeIncreased)
+                                .clickable {
                                     openDomLightbox(
                                         src = shotUrl,
                                         title = "Animeko — ${shot.label(locale)}",
                                         closeText = closeText,
                                     )
-                                }
-                            },
-                    ) {
-                        ComposeAvifImage(
-                            src = shotUrl,
-                            alt = "Animeko — ${shot.label(locale)}",
-                            contentScale = ContentScale.Crop,
-                            transparentStage = false,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        Surface(
-                            shape = CircleShape,
-                            color = slideBadgeSurface.copy(alpha = 0.88f),
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(12.dp),
+                                },
                         ) {
-                            EditorialText(
-                                text = shot.label(locale),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            ComposeAvifImage(
+                                src = shotUrl,
+                                alt = "Animeko — ${shot.label(locale)}",
+                                contentScale = ContentScale.Crop,
+                                transparentStage = false,
+                                modifier = Modifier.fillMaxSize(),
                             )
+                            Surface(
+                                shape = CircleShape,
+                                color = slideBadgeSurface.copy(alpha = 0.88f),
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(12.dp),
+                            ) {
+                                EditorialText(
+                                    text = shot.label(locale),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                )
+                            }
                         }
                     }
-                }
 
-                CarouselFloatingNavButtons(
-                    locale = locale,
-                    canGoPrev = carouselState.currentItem > 0,
-                    canGoNext = carouselState.currentItem < gallery.lastIndex,
-                    onPrev = {
-                        val prev = (carouselState.currentItem - 1).coerceAtLeast(0)
-                        scope.launch { carouselState.animateScrollToItem(prev) }
-                    },
-                    onNext = {
-                        val next = (carouselState.currentItem + 1).coerceAtMost(gallery.lastIndex)
-                        scope.launch { carouselState.animateScrollToItem(next) }
-                    },
-                )
+                    CarouselFloatingNavButtons(
+                        locale = locale,
+                        canGoPrev = pagerState.currentPage > 0,
+                        canGoNext = pagerState.currentPage < gallery.lastIndex,
+                        onPrev = {
+                            val prev = (pagerState.currentPage - 1).coerceAtLeast(0)
+                            scope.launch { pagerState.animateScrollToPage(prev) }
+                        },
+                        onNext = {
+                            val next = (pagerState.currentPage + 1).coerceAtMost(gallery.lastIndex)
+                            scope.launch { pagerState.animateScrollToPage(next) }
+                        },
+                    )
+                } else {
+                    HorizontalMultiBrowseCarousel(
+                        state = carouselState,
+                        preferredItemWidth = itemWidth,
+                        itemSpacing = 12.dp,
+                        minSmallItemWidth = 64.dp,
+                        maxSmallItemWidth = 172.dp,
+                        flingBehavior = CarouselDefaults.singleAdvanceFlingBehavior(state = carouselState),
+                        modifier = Modifier.fillMaxSize(),
+                    ) { idx ->
+                        val shot = gallery[idx]
+                        val shotUrl = shot.url(locale, dark)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .maskClip(MaterialTheme.shapes.largeIncreased)
+                                .clickable {
+                                    if (idx != carouselState.currentItem) {
+                                        scope.launch { carouselState.animateScrollToItem(idx) }
+                                    } else {
+                                        openDomLightbox(
+                                            src = shotUrl,
+                                            title = "Animeko — ${shot.label(locale)}",
+                                            closeText = closeText,
+                                        )
+                                    }
+                                },
+                        ) {
+                            ComposeAvifImage(
+                                src = shotUrl,
+                                alt = "Animeko — ${shot.label(locale)}",
+                                contentScale = ContentScale.Crop,
+                                transparentStage = false,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            Surface(
+                                shape = CircleShape,
+                                color = slideBadgeSurface.copy(alpha = 0.88f),
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(12.dp),
+                            ) {
+                                EditorialText(
+                                    text = shot.label(locale),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    CarouselFloatingNavButtons(
+                        locale = locale,
+                        canGoPrev = carouselState.currentItem > 0,
+                        canGoNext = carouselState.currentItem < gallery.lastIndex,
+                        onPrev = {
+                            val prev = (carouselState.currentItem - 1).coerceAtLeast(0)
+                            scope.launch { carouselState.animateScrollToItem(prev) }
+                        },
+                        onNext = {
+                            val next = (carouselState.currentItem + 1).coerceAtMost(gallery.lastIndex)
+                            scope.launch { carouselState.animateScrollToItem(next) }
+                        },
+                    )
+                }
             }
 
             if (sortedPrs.isNotEmpty()) {
@@ -1309,6 +1530,7 @@ private fun CaseStudyPairSection(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
+                        equalHeight = true,
                         title = tongXingTitle,
                         meta = tongXingMeta,
                         highlight = tongXingHighlight,
@@ -1321,6 +1543,7 @@ private fun CaseStudyPairSection(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
+                        equalHeight = true,
                         title = "ANVIL",
                         meta = anvilMeta,
                         highlight = anvilHighlight,
@@ -1361,6 +1584,7 @@ private fun CaseStudyPairSection(
 @Composable
 private fun CaseStudyCard(
     modifier: Modifier,
+    equalHeight: Boolean = false,
     title: String,
     meta: String,
     highlight: String,
@@ -1375,11 +1599,13 @@ private fun CaseStudyCard(
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         modifier = modifier,
     ) {
+        val outerColMod = if (equalHeight) {
+            Modifier.fillMaxWidth().fillMaxHeight().padding(12.dp)
+        } else {
+            Modifier.fillMaxWidth().padding(12.dp)
+        }
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
-                .padding(12.dp),
+            modifier = outerColMod,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             ComposeAvifImage(
@@ -1388,15 +1614,22 @@ private fun CaseStudyCard(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(220.dp)
+                    .height(if (equalHeight) 220.dp else 196.dp)
                     .clip(MaterialTheme.shapes.large),
             )
 
-            Column(
-                modifier = Modifier
+            val contentColMod = if (equalHeight) {
+                Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            } else {
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            }
+            Column(
+                modifier = contentColMod,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column(
@@ -1427,7 +1660,9 @@ private fun CaseStudyCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
-                Spacer(modifier = Modifier.weight(1f))
+                if (equalHeight) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
 
                 Box(
                     modifier = Modifier
