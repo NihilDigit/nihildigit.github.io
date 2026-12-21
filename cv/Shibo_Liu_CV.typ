@@ -12,7 +12,7 @@
 
 #let contacts = (
   contact-link("octicons/mail-16.svg", "mailto:hi@nihildigit.dev", "hi@nihildigit.dev"),
-  contact-link("octicons/browser-16.svg", "https://nihildigit.dev", "nihildigit.dev"),
+  contact-link("octicons/browser-16.svg", "https://nihildigit.dev", [#text(fill: link-ink, weight: "medium")[Portfolio: nihildigit.dev]]),
   contact-link("octicons/mark-github-16.svg", "https://github.com/NihilDigit", "github.com/NihilDigit"),
   if phone-input != "" {
     contact-phone(phone-input)
