@@ -60,6 +60,7 @@ jobs:
               sed -i "s|/portfolio.js|/portfolio.js?v=${short_sha}|g" "$f"
             fi
           done
+          python3 scripts/generate_seo_routes.py build/dist/wasmJs/productionExecutable
 
       - name: Verify static bundle
         run: |
@@ -68,6 +69,11 @@ jobs:
           test -s "$dist_dir/portfolio.js"
           test -s "$dist_dir/CNAME"
           test -s "$dist_dir/llms.txt"
+          test -s "$dist_dir/robots.txt"
+          test -s "$dist_dir/sitemap.xml"
+          test -s "$dist_dir/tongxing/index.html"
+          test -s "$dist_dir/anvil/index.html"
+          test -s "$dist_dir/about/index.html"
           test -s "$dist_dir/Shibo_Liu_CV.pdf"
           test -s "$dist_dir/Shibo_Liu_CV_zh.pdf"
 
