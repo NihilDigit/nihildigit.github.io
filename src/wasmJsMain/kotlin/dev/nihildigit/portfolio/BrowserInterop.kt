@@ -92,6 +92,9 @@ external fun copyToClipboard(text: String)
 @JsFun("(url) => { window.open(url, '_blank', 'noopener,noreferrer'); }")
 external fun openExternalUrl(url: String)
 
+@JsFun("() => { window.location.reload(); }")
+external fun reloadPage()
+
 @JsFun(
     """(path) => {
     try {

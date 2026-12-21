@@ -19,6 +19,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -187,12 +188,276 @@ fun AboutPage(
     }
 
     val islandMinHeight = LocalIslandMinHeight.current
-    val pinToViewport = islandMinHeight >= 560.dp
-    val wallBoxHeightMod = if (pinToViewport) {
-        Modifier.height(islandMinHeight).clipToBounds()
-    } else {
-        Modifier.heightIn(min = islandMinHeight)
+
+    val rolesContent: @Composable ColumnScope.() -> Unit = {
+        EditorialText(
+            text = if (locale == AppLocale.ZH) "寻找哪些方向的工作？" else "What roles are sought?",
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        EditorialText(
+            text = if (locale == AppLocale.ZH) {
+                "2027 届本科生，已完成全部课程，可即刻实习或全职到岗。关注软件工程、跨端客户端与 AI 应用工程方向，地点不限，支持远程。"
+            } else {
+                "Class of 2027 undergraduate with coursework completed and immediate availability. Open to internships and full-time roles in software engineering, cross-platform clients, and AI application engineering, anywhere or remote."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
+
+    val approachContent: @Composable ColumnScope.() -> Unit = {
+        EditorialText(
+            text = if (locale == AppLocale.ZH) "如何推进项目？" else "How are projects built?",
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        EditorialText(
+            text = if (locale == AppLocale.ZH) {
+                "从具体使用场景出发确定产品形态，借助 Coding Agent 快速验证原型并推进实现，在长期维护与开源代码评审中沉淀工程经验。"
+            } else {
+                "Shaping product direction from concrete usage, using Coding Agents to validate prototypes and ship implementations, and refining engineering judgment through long-term maintenance and open-source review."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+
+    val strengthsContent: @Composable ColumnScope.() -> Unit = {
+        EditorialText(
+            text = if (locale == AppLocale.ZH) "优势与不足？" else "Strengths and gaps?",
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        EditorialText(
+            text = if (locale == AppLocale.ZH) {
+                "能够借助 AI 快速切入陌生技术栈，把想法做成真实可用的软件，实践覆盖跨端应用、开发工具与端侧推理。但实际工程经验尚浅，对底层原理的理解还不够透彻，正在长期维护与开源协作中认真积累。"
+            } else {
+                "Able to ramp into unfamiliar stacks quickly with AI and turn ideas into working software across cross-platform apps, developer tooling, and on-device inference. Still early in engineering depth and systems fundamentals, building both steadily through ongoing maintenance and open-source collaboration."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+
+    val educationContent: @Composable ColumnScope.() -> Unit = {
+        EditorialText(
+            text = if (locale == AppLocale.ZH) "教育经历" else "Education",
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        EditorialText(
+            text = if (locale == AppLocale.ZH) {
+                "华北理工大学\n智能科学与技术（理学学士）"
+            } else {
+                "North China University of Science and Technology\nB.S. Intelligence Science & Technology"
+            },
+            style = MaterialTheme.typography.bodyMediumEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = "2023.09 – 2027.06",
+            style = MaterialTheme.typography.labelMedium.tabular,
+            fontFamily = LocalMonoFontFamily.current,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    val englishContent: @Composable ColumnScope.() -> Unit = {
+        EditorialText(
+            text = if (locale == AppLocale.ZH) "英语" else "English",
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        EditorialText(
+            text = if (locale == AppLocale.ZH) "大学英语六级" else "College English Test Band 6",
+            style = MaterialTheme.typography.bodyMediumEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = "545",
+            style = MaterialTheme.typography.titleMediumEmphasized.tabular,
+            fontFamily = LocalMonoFontFamily.current,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    val awardsContent: @Composable ColumnScope.() -> Unit = {
+        EditorialText(
+            text = if (locale == AppLocale.ZH) "竞赛奖项" else "Awards",
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            EditorialText(
+                text = if (locale == AppLocale.ZH) {
+                    "2026 中国大学生计算机设计大赛全国二等奖（项目负责人）"
+                } else {
+                    "2026 Chinese Collegiate Computing Competition, National 2nd Prize (Lead)"
+                },
+                style = MaterialTheme.typography.bodyMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            SubtleExternalLink(
+                label = if (locale == AppLocale.ZH) "证书 PDF" else "Cert",
+                onClick = { openExternalUrl("/tongxing/4c2026-certificate.pdf") },
+            )
+        }
+        EditorialText(
+            text = if (locale == AppLocale.ZH) "2024 亚太大学生数学建模竞赛二等奖" else "2024 APMCM Second Prize",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    val papersContent: @Composable ColumnScope.() -> Unit = {
+        EditorialText(
+            text = if (locale == AppLocale.ZH) "论文" else "Papers",
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = "ANVIL: Accelerator-Native Video Interpolation via Codec Motion Vector Priors",
+                style = MaterialTheme.typography.bodyMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.clickable { onNavigate(AppRoute.ANVIL) },
+            )
+            EditorialText(
+                text = if (locale == AppLocale.ZH) {
+                    "Shibo Liu，独立一作预印本，arXiv:2603.26835，2026"
+                } else {
+                    "Shibo Liu, sole-author preprint, arXiv:2603.26835, 2026"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = "RAFNet: A Relation-Aware Adaptive Fusion Network for Dense Classroom Student Behavior Recognition",
+                style = MaterialTheme.typography.bodyMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.clickable { openExternalUrl("https://github.com/NihilDigit/RAFNet") },
+            )
+            EditorialText(
+                text = if (locale == AppLocale.ZH) {
+                    "第三作者，在投 The Visual Computer，2026"
+                } else {
+                    "3rd author, under review at The Visual Computer, 2026"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+
+    @Composable
+    fun ColumnScope.contactContent(equalHeight: Boolean) {
+        EditorialText(
+            text = if (locale == AppLocale.ZH) "联系与简历" else "Contact & Resume",
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Surface(
+                onClick = onCopyEmail,
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.height(34.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = PortfolioIcons.Mail,
+                        contentDescription = null,
+                        tint = if (emailCopied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = PortfolioContent.PRIMARY_EMAIL,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontFamily = LocalMonoFontFamily.current,
+                            color = if (emailCopied) Color.Transparent else MaterialTheme.colorScheme.onSurface,
+                        )
+                        if (emailCopied) {
+                            EditorialText(
+                                text = if (locale == AppLocale.ZH) "已复制邮箱" else "Email copied",
+                                style = MaterialTheme.typography.labelMediumEmphasized,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = if (emailCopied) PortfolioIcons.Check else PortfolioIcons.Copy,
+                        contentDescription = if (locale == AppLocale.ZH) "复制邮箱" else "Copy email",
+                        tint = if (emailCopied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
+            }
+
+            ContactLinkPill(
+                label = "GitHub",
+                onClick = { openExternalUrl(PortfolioContent.GITHUB_URL) },
+            )
+            ContactLinkPill(
+                label = "Telegram",
+                onClick = { openExternalUrl(PortfolioContent.TELEGRAM_URL) },
+            )
+        }
+
+        if (equalHeight) {
+            Spacer(modifier = Modifier.weight(1f))
+        } else {
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            Button(
+                onClick = {
+                    openExternalUrl(if (locale == AppLocale.ZH) "/Shibo_Liu_CV_zh.pdf" else "/Shibo_Liu_CV.pdf")
+                },
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                modifier = Modifier.height(36.dp),
+            ) {
+                EditorialText(
+                    text = if (locale == AppLocale.ZH) "简历 PDF" else "Resume PDF",
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(
+                    imageVector = PortfolioIcons.ArrowOutward,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+        }
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val isCompactWall = maxWidth < 760.dp
+        val pinToViewport = !isCompactWall && islandMinHeight >= 560.dp
+        val wallBoxHeightMod = if (pinToViewport) {
+            Modifier.height(islandMinHeight).clipToBounds()
+        } else {
+            Modifier.heightIn(min = islandMinHeight)
+        }
 
     Box(
         modifier = Modifier
@@ -201,7 +466,7 @@ fun AboutPage(
             .background(openSpaceBg)
             .background(mortarBg.copy(alpha = mortarAlpha)),
     ) {
-        // Full-bleed running-bond brick wall (bricks flush to island edges, cropped cleanly at bottom)
+        // Full-bleed running-bond brick wall (responsive: 1-col running bond on mobile, 4-col on desktop)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -215,6 +480,92 @@ fun AboutPage(
                 .graphicsLayer { translationX = wallShake.value },
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            if (isCompactWall) {
+                // Mobile Course 0: compact staggered header bricks (gives top-right hammer a clean perch)
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.weight(0.65f).fillMaxHeight().brickMotion(topProgress, -42f, -8f, 0.30f))
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.weight(1.0f).fillMaxHeight().brickMotion(topProgress, 12f, 4f, 0.29f))
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.weight(0.75f).fillMaxHeight().brickMotion(topProgress, 46f, 9f, 0.31f))
+                }
+
+                // Mobile Course 1: Roles + right running-bond half-cap
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    WallBrickCard(brickFill, brickBorder, brickShape, Modifier.weight(1f).fillMaxHeight().brickMotion(topProgress, -36f, -7f, 0.24f), content = rolesContent)
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.width(18.dp).fillMaxHeight().brickMotion(topProgress, 48f, 9f, 0.25f))
+                }
+
+                // Mobile Course 2: left half-cap + Approach
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.width(18.dp).fillMaxHeight().brickMotion(topProgress, -48f, -9f, 0.21f))
+                    WallBrickCard(brickFill, brickBorder, brickShape, Modifier.weight(1f).fillMaxHeight().brickMotion(topProgress, 34f, 6.5f, 0.22f), content = approachContent)
+                }
+
+                // Mobile Course 3: Strengths + right half-cap
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    WallBrickCard(brickFill, brickBorder, brickShape, Modifier.weight(1f).fillMaxHeight().brickMotion(topProgress, -38f, -7.5f, 0.19f), content = strengthsContent)
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.width(18.dp).fillMaxHeight().brickMotion(topProgress, 50f, 10f, 0.20f))
+                }
+
+                // Mobile Course 4: Education + English side-by-side (both compact)
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    WallBrickCard(brickFill, brickBorder, brickShape, Modifier.weight(1.45f).fillMaxHeight().brickMotion(midProgress, -36f, -7f, 0.14f), content = educationContent)
+                    WallBrickCard(brickFill, brickBorder, brickShape, Modifier.weight(0.85f).fillMaxHeight().brickMotion(midProgress, 40f, 8f, 0.15f), content = englishContent)
+                }
+
+                // Mobile Course 5: left half-cap + Awards
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.width(18.dp).fillMaxHeight().brickMotion(midProgress, -50f, -10f, 0.11f))
+                    WallBrickCard(brickFill, brickBorder, brickShape, Modifier.weight(1f).fillMaxHeight().brickMotion(midProgress, 36f, 7f, 0.12f), content = awardsContent)
+                }
+
+                // Mobile Course 6: Papers + right half-cap
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    WallBrickCard(brickFill, brickBorder, brickShape, Modifier.weight(1f).fillMaxHeight().brickMotion(botProgress, -40f, -8f, 0.06f), content = papersContent)
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.width(18.dp).fillMaxHeight().brickMotion(botProgress, 52f, 11f, 0.07f))
+                }
+
+                // Mobile Course 7: left half-cap + Contact & Resume
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.width(18.dp).fillMaxHeight().brickMotion(botProgress, -52f, -11f, 0.03f))
+                    WallBrickCard(brickFill, brickBorder, brickShape, Modifier.weight(1f).fillMaxHeight().brickMotion(botProgress, 34f, 7f, 0.04f)) {
+                        contactContent(equalHeight = false)
+                    }
+                }
+
+                // Mobile bottom foundation bricks
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.weight(0.75f).fillMaxHeight().brickMotion(botProgress, -54f, -11f, 0.0f))
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.weight(1.0f).fillMaxHeight().brickMotion(botProgress, 10f, 5f, 0.01f))
+                    BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.weight(0.65f).fillMaxHeight().brickMotion(botProgress, 54f, 11f, 0.01f))
+                }
+            } else {
             // Course 0a (Top cropped bleed row, Pt. 3): 4 staggered blank white bricks
             Row(
                 modifier = Modifier
@@ -256,22 +607,8 @@ fun AboutPage(
                         .weight(0.95f)
                         .fillMaxHeight()
                         .brickMotion(topProgress, driftX = -44f, rotDeg = -8f, rowDelay = 0.20f),
-                ) {
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) "寻找哪些方向的工作？" else "What roles are sought?",
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) {
-                            "2027 届本科生，已完成全部课程，可即刻实习或全职到岗。关注软件工程、跨端客户端与 AI 应用工程方向，地点不限，支持远程。"
-                        } else {
-                            "Class of 2027 undergraduate with coursework completed and immediate availability. Open to internships and full-time roles in software engineering, cross-platform clients, and AI application engineering, anywhere or remote."
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
+                    content = rolesContent,
+                )
 
                 WallBrickCard(
                     fill = brickFill,
@@ -281,22 +618,8 @@ fun AboutPage(
                         .weight(1.0f)
                         .fillMaxHeight()
                         .brickMotion(topProgress, driftX = 8f, rotDeg = 4f, rowDelay = 0.22f),
-                ) {
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) "如何推进项目？" else "How are projects built?",
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) {
-                            "从具体使用场景出发确定产品形态，借助 Coding Agent 快速验证原型并推进实现，在长期维护与开源代码评审中沉淀工程经验。"
-                        } else {
-                            "Shaping product direction from concrete usage, using Coding Agents to validate prototypes and ship implementations, and refining engineering judgment through long-term maintenance and open-source review."
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
+                    content = approachContent,
+                )
 
                 WallBrickCard(
                     fill = brickFill,
@@ -306,22 +629,8 @@ fun AboutPage(
                         .weight(1.0f)
                         .fillMaxHeight()
                         .brickMotion(topProgress, driftX = 42f, rotDeg = 8.5f, rowDelay = 0.24f),
-                ) {
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) "优势与不足？" else "Strengths and gaps?",
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) {
-                            "能够借助 AI 快速切入陌生技术栈，把想法做成真实可用的软件，实践覆盖跨端应用、开发工具与端侧推理。但实际工程经验尚浅，对底层原理的理解还不够透彻，正在长期维护与开源协作中认真积累。"
-                        } else {
-                            "Able to ramp into unfamiliar stacks quickly with AI and turn ideas into working software across cross-platform apps, developer tooling, and on-device inference. Still early in engineering depth and systems fundamentals, building both steadily through ongoing maintenance and open-source collaboration."
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
+                    content = strengthsContent,
+                )
 
                 BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.weight(0.28f).fillMaxHeight().brickMotion(topProgress, 58f, 11f, 0.25f))
             }
@@ -343,28 +652,8 @@ fun AboutPage(
                         .weight(0.88f)
                         .fillMaxHeight()
                         .brickMotion(midProgress, driftX = -32f, rotDeg = -7.5f, rowDelay = 0.14f),
-                ) {
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) "教育经历" else "Education",
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) {
-                            "华北理工大学\n智能科学与技术（理学学士）"
-                        } else {
-                            "North China University of Science and Technology\nB.S. Intelligence Science & Technology"
-                        },
-                        style = MaterialTheme.typography.bodyMediumEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = "2023.09 – 2027.06",
-                        style = MaterialTheme.typography.labelMedium.tabular,
-                        fontFamily = LocalMonoFontFamily.current,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                    content = educationContent,
+                )
 
                 WallBrickCard(
                     fill = brickFill,
@@ -374,24 +663,8 @@ fun AboutPage(
                         .weight(0.75f)
                         .fillMaxHeight()
                         .brickMotion(midProgress, driftX = 12f, rotDeg = 4.5f, rowDelay = 0.16f),
-                ) {
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) "英语" else "English",
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) "大学英语六级" else "College English Test Band 6",
-                        style = MaterialTheme.typography.bodyMediumEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = "545",
-                        style = MaterialTheme.typography.titleMediumEmphasized.tabular,
-                        fontFamily = LocalMonoFontFamily.current,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                    content = englishContent,
+                )
 
                 WallBrickCard(
                     fill = brickFill,
@@ -401,40 +674,11 @@ fun AboutPage(
                         .weight(1.05f)
                         .fillMaxHeight()
                         .brickMotion(midProgress, driftX = 48f, rotDeg = 9f, rowDelay = 0.18f),
-                ) {
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) "竞赛奖项" else "Awards",
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        EditorialText(
-                            text = if (locale == AppLocale.ZH) {
-                                "2026 中国大学生计算机设计大赛全国二等奖（项目负责人）"
-                            } else {
-                                "2026 Chinese Collegiate Computing Competition, National 2nd Prize (Lead)"
-                            },
-                            style = MaterialTheme.typography.bodyMediumEmphasized,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        SubtleExternalLink(
-                            label = if (locale == AppLocale.ZH) "证书 PDF" else "Cert",
-                            onClick = { openExternalUrl("/tongxing/4c2026-certificate.pdf") },
-                        )
-                    }
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) "2024 亚太大学生数学建模竞赛二等奖" else "2024 APMCM Second Prize",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                    content = awardsContent,
+                )
             }
 
-            // Course 3 (Pt. 1): [Papers (ANVIL + RAFNet)] | [Contact] | [Resume] | [End cap]
+            // Course 3 (Pt. 1): [Papers (ANVIL + RAFNet)] | [Contact & Resume] | [End cap]
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -449,47 +693,8 @@ fun AboutPage(
                         .weight(1.35f)
                         .fillMaxHeight()
                         .brickMotion(botProgress, driftX = -42f, rotDeg = -8f, rowDelay = 0.05f),
-                ) {
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) "论文" else "Papers",
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = "ANVIL: Accelerator-Native Video Interpolation via Codec Motion Vector Priors",
-                            style = MaterialTheme.typography.bodyMediumEmphasized,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.clickable { onNavigate(AppRoute.ANVIL) },
-                        )
-                        EditorialText(
-                            text = if (locale == AppLocale.ZH) {
-                                "Shibo Liu，独立一作预印本，arXiv:2603.26835，2026"
-                            } else {
-                                "Shibo Liu, sole-author preprint, arXiv:2603.26835, 2026"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = "RAFNet: A Relation-Aware Adaptive Fusion Network for Dense Classroom Student Behavior Recognition",
-                            style = MaterialTheme.typography.bodyMediumEmphasized,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.clickable { openExternalUrl("https://github.com/NihilDigit/RAFNet") },
-                        )
-                        EditorialText(
-                            text = if (locale == AppLocale.ZH) {
-                                "第三作者，在投 The Visual Computer，2026"
-                            } else {
-                                "3rd author, under review at The Visual Computer, 2026"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                    content = papersContent,
+                )
 
                 WallBrickCard(
                     fill = brickFill,
@@ -500,92 +705,7 @@ fun AboutPage(
                         .fillMaxHeight()
                         .brickMotion(botProgress, driftX = 24f, rotDeg = 6.5f, rowDelay = 0.06f),
                 ) {
-                    EditorialText(
-                        text = if (locale == AppLocale.ZH) "联系与简历" else "Contact & Resume",
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Surface(
-                            onClick = onCopyEmail,
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            modifier = Modifier.height(34.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Icon(
-                                    imageVector = PortfolioIcons.Mail,
-                                    contentDescription = null,
-                                    tint = if (emailCopied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(
-                                        text = PortfolioContent.PRIMARY_EMAIL,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontFamily = LocalMonoFontFamily.current,
-                                        color = if (emailCopied) Color.Transparent else MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    if (emailCopied) {
-                                        EditorialText(
-                                            text = if (locale == AppLocale.ZH) "已复制邮箱" else "Email copied",
-                                            style = MaterialTheme.typography.labelMediumEmphasized,
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                    }
-                                }
-                                Icon(
-                                    imageVector = if (emailCopied) PortfolioIcons.Check else PortfolioIcons.Copy,
-                                    contentDescription = if (locale == AppLocale.ZH) "复制邮箱" else "Copy email",
-                                    tint = if (emailCopied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(13.dp),
-                                )
-                            }
-                        }
-
-                        ContactLinkPill(
-                            label = "GitHub",
-                            onClick = { openExternalUrl(PortfolioContent.GITHUB_URL) },
-                        )
-                        ContactLinkPill(
-                            label = "Telegram",
-                            onClick = { openExternalUrl(PortfolioContent.TELEGRAM_URL) },
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.CenterEnd,
-                    ) {
-                        Button(
-                            onClick = {
-                                openExternalUrl(if (locale == AppLocale.ZH) "/Shibo_Liu_CV_zh.pdf" else "/Shibo_Liu_CV.pdf")
-                            },
-                            shape = CircleShape,
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            modifier = Modifier.height(36.dp),
-                        ) {
-                            EditorialText(
-                                text = if (locale == AppLocale.ZH) "简历 PDF" else "Resume PDF",
-                                style = MaterialTheme.typography.labelMediumEmphasized,
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = PortfolioIcons.ArrowOutward,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp),
-                            )
-                        }
-                    }
+                    contactContent(equalHeight = true)
                 }
 
                 BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.weight(0.24f).fillMaxHeight().brickMotion(botProgress, 64f, 12f, 0.08f))
@@ -642,16 +762,17 @@ fun AboutPage(
                 BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.weight(1.0f).fillMaxHeight().brickMotion(botProgress, 24f, 7f, 0.01f))
                 BlankBrick(blankBrickFill, brickBorder, brickShape, Modifier.weight(0.55f).fillMaxHeight().brickMotion(botProgress, 62f, 13f, 0.01f))
             }
+            }
         }
 
-        // Draggable Pink Floyd hammer resting quietly on the top-right blank brick (Course 0b).
+        // Draggable Pink Floyd hammer resting quietly on the top-right blank brick.
         // pointerInput MUST stay on the un-offset anchor Box so dragAmount never feeds back into its own offset.
         if (!wallFallen) {
             val minSmashDistancePx = with(density) { 42.dp.toPx() }
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 68.dp, end = 24.dp)
+                    .padding(top = if (isCompactWall) 4.dp else 68.dp, end = if (isCompactWall) 12.dp else 24.dp)
                     .size(44.dp)
                     .onGloballyPositioned { coords ->
                         val pos = coords.positionInParent()
@@ -941,6 +1062,7 @@ fun AboutPage(
                 }
             }
         }
+    }
     }
 }
 

@@ -50,7 +50,14 @@ jobs:
           typst compile --root . $inputs cv/Shibo_Liu_CV_zh.typ src/wasmJsMain/resources/Shibo_Liu_CV_zh.pdf
 
       - name: Build Kotlin/Wasm production bundle
-        run: ./gradlew wasmJsBrowserDistribution --no-daemon
+        run: |
+          ./gradlew wasmJsBrowserDistribution --no-daemon
+          short_sha="${GITHUB_SHA:0:7}"
+          for f in build/dist/wasmJs/productionExecutable/index.html build/dist/wasmJs/productionExecutable/404.html; do
+            if [ -f "$f" ]; then
+              sed -i "s|/portfolio.js|/portfolio.js?v=${short_sha}|g" "$f"
+            fi
+          done
 
       - name: Verify static bundle
         run: |

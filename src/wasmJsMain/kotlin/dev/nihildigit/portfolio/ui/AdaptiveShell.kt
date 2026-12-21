@@ -1,4 +1,7 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
 
 package dev.nihildigit.portfolio.ui
 
@@ -36,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -70,6 +74,7 @@ import org.jetbrains.compose.resources.painterResource
 import dev.nihildigit.portfolio.AppRoute
 import dev.nihildigit.portfolio.data.PortfolioContent
 import dev.nihildigit.portfolio.openExternalUrl
+import dev.nihildigit.portfolio.reloadPage
 import dev.nihildigit.portfolio.theme.EditorialText
 import dev.nihildigit.portfolio.theme.LocalMonoFontFamily
 import kotlinx.coroutines.flow.first
@@ -438,26 +443,42 @@ fun SingleCanvasPortfolioFrame(
             }
         } else {
             val horizontalPad = if (sizeClass == PortfolioWidthClass.MEDIUM) 24.dp else 16.dp
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(scrollState),
-                contentAlignment = Alignment.TopCenter,
+            val isFullBleedAbout = route == AppRoute.ABOUT
+            var isRefreshing by remember { mutableStateOf(false) }
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = {
+                    isRefreshing = true
+                    reloadPage()
+                },
+                modifier = Modifier.fillMaxSize(),
             ) {
-                Column(
+                Box(
                     modifier = Modifier
-                        .widthIn(max = 940.dp)
-                        .fillMaxWidth()
-                        .padding(start = horizontalPad, end = horizontalPad, top = 16.dp, bottom = 56.dp),
+                        .fillMaxSize()
+                        .verticalScroll(scrollState),
+                    contentAlignment = Alignment.TopCenter,
                 ) {
-                    // Compact / Medium 56dp top bar
-                    Row(
+                    Column(
                         modifier = Modifier
+                            .widthIn(max = 940.dp)
                             .fillMaxWidth()
-                            .height(56.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                            .padding(
+                                start = if (isFullBleedAbout) 0.dp else horizontalPad,
+                                end = if (isFullBleedAbout) 0.dp else horizontalPad,
+                                top = 16.dp,
+                                bottom = if (isFullBleedAbout) 0.dp else 56.dp,
+                            ),
                     ) {
+                        // Compact / Medium 56dp top bar
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = if (isFullBleedAbout) horizontalPad else 0.dp)
+                                .height(56.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                         if (route == AppRoute.HOME) {
                             UnixBrandMark(route = route)
                         } else {
@@ -527,11 +548,12 @@ fun SingleCanvasPortfolioFrame(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(if (isFullBleedAbout) 8.dp else 16.dp))
                     SelectionContainer {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             content(sizeClass, anchors)
                         }
+                    }
                     }
                 }
             }
