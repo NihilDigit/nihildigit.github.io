@@ -132,24 +132,3 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=nihildigit-dev --branch=master
-
-  deploy-edgeone:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download bundle
-        uses: actions/download-artifact@v4
-        with:
-          name: cloudflare-pages-dist
-          path: dist
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Deploy to EdgeOne Pages
-        if: ${{ env.HAS_EO_TOKEN == 'true' }}
-        env:
-          HAS_EO_TOKEN: ${{ secrets.EDGEONE_API_TOKEN != '' }}
-        run: npx edgeone pages deploy dist -n nihildigit-dev -t "${{ secrets.EDGEONE_API_TOKEN }}"
