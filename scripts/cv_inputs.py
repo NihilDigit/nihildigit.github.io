@@ -58,13 +58,32 @@ def gh_get(url: str) -> object | None:
 
 
 def main() -> None:
+    write_json_path: str | None = None
+    args = sys.argv[1:]
+    if len(args) >= 2 and args[0] == "--write-json":
+        write_json_path = args[1]
+
     inputs: dict[str, int] = {}
 
     for repo in REPOS:
         data = gh_get(f"https://api.github.com/repos/{repo}")
-        if isinstance(data, dict) and isinstance(data.get("stargazers_count"), int):
-            key = repo.split("/")[1] + "_stars"
-            inputs[key] = data["stargazers_count"]
+        if isinstance(data, dict):
+            prefix = repo.split("/")[1].lower()
+            if isinstance(data.get("stargazers_count"), int):
+                inputs[f"{prefix}_stars"] = data["stargazers_count"]
+            if isinstance(data.get("forks_count"), int):
+                inputs[f"{prefix}_forks"] = data["forks_count"]
+
+    for repo_name, prefix in (("NihilDigit/piko", "piko"), ("NihilDigit/Bilby", "bilby")):
+        q_closed = urllib.parse.quote(f"repo:{repo_name} type:issue is:closed reason:completed")
+        closed = gh_get(f"https://api.github.com/search/issues?q={q_closed}&per_page=1")
+        if isinstance(closed, dict) and isinstance(closed.get("total_count"), int):
+            inputs[f"{prefix}_closed_issues"] = closed["total_count"]
+
+        q_ext = urllib.parse.quote(f"repo:{repo_name} type:pr is:merged -author:NihilDigit")
+        ext = gh_get(f"https://api.github.com/search/issues?q={q_ext}&per_page=1")
+        if isinstance(ext, dict) and isinstance(ext.get("total_count"), int):
+            inputs[f"{prefix}_external_prs"] = ext["total_count"]
 
     # Release downloads for piko & bilby (installers + delta/app packages only)
     for repo_name, out_key in (("NihilDigit/piko", "piko_downloads"), ("NihilDigit/Bilby", "bilby_downloads")):
@@ -99,7 +118,14 @@ def main() -> None:
         if merged:
             inputs["animeko_merged"] = len(merged)
 
-    print(" ".join(f"--input {k}={v}" for k, v in inputs.items()))
+    if write_json_path and inputs:
+        os.makedirs(os.path.dirname(write_json_path) or ".", exist_ok=True)
+        with open(write_json_path, "w", encoding="utf-8") as f:
+            json.dump(inputs, f, indent=2, sort_keys=True)
+            f.write("\n")
+
+    cv_keys = ("animeko_stars", "piko_stars", "piko_downloads", "bilby_stars", "bilby_downloads", "animeko_merged")
+    print(" ".join(f"--input {k}={inputs[k]}" for k in cv_keys if k in inputs))
 
 
 if __name__ == "__main__":

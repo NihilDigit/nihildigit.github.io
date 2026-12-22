@@ -61,7 +61,7 @@ private fun DiagramCanvasFrame(
 ) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(16.dp)
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = 64)
 
     Column(
         modifier = Modifier.fillMaxWidth(),

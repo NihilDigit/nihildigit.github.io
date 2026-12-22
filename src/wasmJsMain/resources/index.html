@@ -267,6 +267,12 @@
     <script>
       (function () {
         try {
+          if (window.innerWidth <= 840 && window.devicePixelRatio > 2) {
+            Object.defineProperty(window, "devicePixelRatio", {
+              get: function () { return 2; },
+              configurable: true,
+            });
+          }
           var saved = localStorage.getItem("portfolio-theme");
           var dark =
             saved === "dark" ||

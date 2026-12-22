@@ -152,6 +152,29 @@ object PortfolioRepository {
         }.getOrDefault(emptyList())
     }
 
+    suspend fun loadBundledLiveStats(base: LiveStats): LiveStats {
+        val raw = fetchText("/data/liveStats.json") ?: return base
+        return runCatching {
+            val obj = json.parseToJsonElement(raw).jsonObject
+            fun optInt(key: String, fallback: Int): Int =
+                obj[key]?.jsonPrimitive?.intOrNull ?: fallback
+            base.copy(
+                pikoStars = optInt("piko_stars", base.pikoStars),
+                pikoForks = optInt("piko_forks", base.pikoForks),
+                pikoClosedIssues = optInt("piko_closed_issues", base.pikoClosedIssues),
+                pikoExternalPrs = optInt("piko_external_prs", base.pikoExternalPrs),
+                pikoDownloads = optInt("piko_downloads", base.pikoDownloads),
+                bilbyStars = optInt("bilby_stars", base.bilbyStars),
+                bilbyForks = optInt("bilby_forks", base.bilbyForks),
+                bilbyClosedIssues = optInt("bilby_closed_issues", base.bilbyClosedIssues),
+                bilbyExternalPrs = optInt("bilby_external_prs", base.bilbyExternalPrs),
+                bilbyDownloads = optInt("bilby_downloads", base.bilbyDownloads),
+                animekoStars = optInt("animeko_stars", base.animekoStars),
+                animekoForks = optInt("animeko_forks", base.animekoForks),
+            )
+        }.getOrDefault(base)
+    }
+
     suspend fun fetchRepoMeta(repo: String): Pair<Int, Int>? {
         val raw = fetchText("https://api.github.com/repos/$repo") ?: return null
         return runCatching {

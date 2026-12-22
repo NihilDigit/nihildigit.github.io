@@ -33,8 +33,6 @@ import dev.nihildigit.portfolio.ui.TongXingPage
 import dev.nihildigit.portfolio.ui.homePageMobileItems
 import kotlinx.browser.window
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -88,39 +86,27 @@ private fun PortfolioApp() {
         dismissBootShell()
 
         val prs = PortfolioRepository.loadBundledPrs()
-        if (prs.isNotEmpty()) {
-            stats = stats.copy(openAniPrs = prs)
-        }
+        val hydrated = PortfolioRepository.loadBundledLiveStats(stats)
+        stats = if (prs.isNotEmpty()) hydrated.copy(openAniPrs = prs) else hydrated
 
-        coroutineScope {
-            val pikoMetaDef = async { PortfolioRepository.fetchRepoMeta("NihilDigit/piko") }
-            val pikoClosedDef = async { PortfolioRepository.fetchClosedIssueCount("NihilDigit/piko") }
-            val pikoExtPrDef = async { PortfolioRepository.fetchExternalMergedPrCount("NihilDigit/piko") }
-            val pikoDlDef = async { PortfolioRepository.fetchReleaseDownloads("NihilDigit/piko") }
-            val bilbyMetaDef = async { PortfolioRepository.fetchRepoMeta("NihilDigit/Bilby") }
-            val bilbyClosedDef = async { PortfolioRepository.fetchClosedIssueCount("NihilDigit/Bilby") }
-            val bilbyExtPrDef = async { PortfolioRepository.fetchExternalMergedPrCount("NihilDigit/Bilby") }
-            val bilbyDlDef = async { PortfolioRepository.fetchReleaseDownloads("NihilDigit/Bilby") }
-            val animekoMetaDef = async { PortfolioRepository.fetchRepoMeta("open-ani/animeko") }
-
-            val pikoMeta = pikoMetaDef.await()
-            val bilbyMeta = bilbyMetaDef.await()
-            val animekoMeta = animekoMetaDef.await()
-
-            stats = stats.copy(
-                pikoStars = pikoMeta?.first ?: stats.pikoStars,
-                pikoForks = pikoMeta?.second ?: stats.pikoForks,
-                pikoClosedIssues = pikoClosedDef.await() ?: stats.pikoClosedIssues,
-                pikoExternalPrs = pikoExtPrDef.await() ?: stats.pikoExternalPrs,
-                pikoDownloads = pikoDlDef.await() ?: stats.pikoDownloads,
-                bilbyStars = bilbyMeta?.first ?: stats.bilbyStars,
-                bilbyForks = bilbyMeta?.second ?: stats.bilbyForks,
-                bilbyClosedIssues = bilbyClosedDef.await() ?: stats.bilbyClosedIssues,
-                bilbyExternalPrs = bilbyExtPrDef.await() ?: stats.bilbyExternalPrs,
-                bilbyDownloads = bilbyDlDef.await() ?: stats.bilbyDownloads,
-                animekoStars = animekoMeta?.first ?: stats.animekoStars,
-                animekoForks = animekoMeta?.second ?: stats.animekoForks,
-            )
+        // Silently prewarm homepage previews in background so mobile scrolling shows images immediately
+        if (route == AppRoute.HOME) {
+            fun shotSrc(s: dev.nihildigit.portfolio.data.GalleryShot): String =
+                if (locale == AppLocale.ZH) {
+                    if (darkTheme) s.darkZh else s.lightZh
+                } else {
+                    if (darkTheme) s.darkEn else s.lightEn
+                }
+            val gallerySources = buildList {
+                PortfolioContent.pikoGallery.take(2).forEach { add(shotSrc(it)) }
+                PortfolioContent.bilbyGallery.take(2).forEach { add(shotSrc(it)) }
+                PortfolioContent.animekoGallery.take(2).forEach { add(shotSrc(it)) }
+                add("/tongxing/posters/street.jpg")
+                add("/anvil/figures/qualitative.jpg")
+            }
+            launch {
+                prewarmPreviewImages(gallerySources)
+            }
         }
     }
 

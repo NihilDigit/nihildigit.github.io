@@ -10,13 +10,18 @@ from PIL import Image
 resources = Path("src/wasmJsMain/resources")
 output = Path(sys.argv[1])
 posters = [
-    resources / "tongxing/posters/street.jpg",
+    *(resources / "tongxing/posters").glob("*.jpg"),
     resources / "anvil/figures/qualitative.jpg",
+    resources / "anvil/teaser-poster.jpg",
+    resources / "media/about/outside-the-wall.jpg",
 ]
 for source in [*(resources / "media").rglob("*.avif"), *posters]:
+    if not source.exists():
+        continue
     # Animated slides show their first frame until the user starts playback.
     with Image.open(source) as image:
-        sizes = (800,) if source in posters else (900, 1440)
+        is_poster = source in posters
+        sizes = (640, 800) if is_poster else (640, 1440)
         for size in sizes:
             preview = image.copy()
             preview.thumbnail((size, size), Image.Resampling.LANCZOS)
@@ -24,4 +29,5 @@ for source in [*(resources / "media").rglob("*.avif"), *posters]:
                 f".{size}.webp"
             )
             target.parent.mkdir(parents=True, exist_ok=True)
-            preview.save(target, quality=85 if source in posters else 94)
+            quality = 80 if size <= 640 else (85 if is_poster else 90)
+            preview.save(target, quality=quality)

@@ -94,10 +94,24 @@ fun composeEditorialText(
         i++
     }
 
-    // Step 2: Emit dual-face runs with consecutive punctuation squeeze & kinsoku word-joiners
+    // Step 2: Emit coalesced dual-face runs with consecutive punctuation squeeze & kinsoku word-joiners
     val s = spaced.toString()
     return buildAnnotatedString {
         var idx = 0
+        var openCjk: Boolean? = null
+        fun closeRun() {
+            if (openCjk != null) {
+                pop()
+                openCjk = null
+            }
+        }
+        fun ensureRun(isCjk: Boolean) {
+            if (openCjk != isCjk) {
+                closeRun()
+                pushStyle(SpanStyle(fontFamily = if (isCjk) cjkFamily else latinFamily))
+                openCjk = isCjk
+            }
+        }
         while (idx < s.length) {
             val ch = s[idx]
             val next = if (idx + 1 < s.length) s[idx + 1] else null
@@ -111,13 +125,13 @@ fun composeEditorialText(
             val squeezePair = (ch in ALL_FULLWIDTH_PUNCT) && (next != null && next in ALL_FULLWIDTH_PUNCT)
 
             if (squeezePair) {
+                closeRun()
                 pushStyle(SpanStyle(fontFamily = cjkFamily, letterSpacing = (-0.38).em))
                 append(ch)
                 pop()
             } else {
-                pushStyle(SpanStyle(fontFamily = if (isCjk) cjkFamily else latinFamily))
+                ensureRun(isCjk)
                 append(ch)
-                pop()
             }
 
             // Kinsoku: keep opening marks attached to following glyph
@@ -126,6 +140,7 @@ fun composeEditorialText(
             }
             idx++
         }
+        closeRun()
     }
 }
 

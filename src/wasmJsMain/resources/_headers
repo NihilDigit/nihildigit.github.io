@@ -7,11 +7,17 @@
 /media/*
   Cache-Control: public, max-age=604800
 
-/tongxing/*.mp4
+/tongxing/*
   Cache-Control: public, max-age=604800
 
-/anvil/*.mp4
+/anvil/*
   Cache-Control: public, max-age=604800
+
+/data/*
+  Cache-Control: public, max-age=3600
+
+/*.pdf
+  Cache-Control: public, max-age=86400
 
 /portfolio.js
   Cache-Control: public, max-age=3600

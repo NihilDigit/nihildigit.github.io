@@ -47,7 +47,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           chmod +x gradlew
-          inputs=$(python3 scripts/cv_inputs.py)
+          inputs=$(python3 scripts/cv_inputs.py --write-json src/wasmJsMain/resources/data/liveStats.json)
           typst compile --root . $inputs cv/Shibo_Liu_CV.typ src/wasmJsMain/resources/Shibo_Liu_CV.pdf
           typst compile --root . $inputs cv/Shibo_Liu_CV_zh.typ src/wasmJsMain/resources/Shibo_Liu_CV_zh.pdf
 
@@ -55,12 +55,25 @@ jobs:
         run: |
           ./gradlew wasmJsBrowserDistribution --no-daemon
           short_sha="${GITHUB_SHA:0:7}"
-          for f in build/dist/wasmJs/productionExecutable/index.html build/dist/wasmJs/productionExecutable/404.html; do
+          dist_dir="build/dist/wasmJs/productionExecutable"
+          for f in "$dist_dir/index.html" "$dist_dir/404.html" "$dist_dir/zh/index.html"; do
             if [ -f "$f" ]; then
               sed -i "s|/portfolio.js|/portfolio.js?v=${short_sha}|g" "$f"
             fi
           done
-          python3 scripts/generate_seo_routes.py build/dist/wasmJs/productionExecutable
+          python3 scripts/generate_seo_routes.py "$dist_dir"
+          python3 -c '
+          import glob, os, pathlib
+          dist = pathlib.Path("build/dist/wasmJs/productionExecutable")
+          wasms = sorted(p.name for p in dist.glob("*.wasm"))
+          tags = "".join(f"<link rel=\"preload\" as=\"fetch\" type=\"application/wasm\" crossorigin href=\"/{w}\" />\n    " for w in wasms)
+          for rel in ("index.html", "zh/index.html", "tongxing/index.html", "anvil/index.html", "about/index.html"):
+              p = dist / rel
+              if p.exists():
+                  txt = p.read_text(encoding="utf-8")
+                  if "type=\"application/wasm\"" not in txt and "<link rel=\"preload\" as=\"script\"" in txt:
+                      p.write_text(txt.replace("<link rel=\"preload\" as=\"script\"", tags + "<link rel=\"preload\" as=\"script\"", 1), encoding="utf-8")
+          '
 
       - name: Verify static bundle
         run: |
@@ -119,3 +132,24 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=nihildigit-dev --branch=master
+
+  deploy-edgeone:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-pages-dist
+          path: dist
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Deploy to EdgeOne Pages
+        if: ${{ env.HAS_EO_TOKEN == 'true' }}
+        env:
+          HAS_EO_TOKEN: ${{ secrets.EDGEONE_API_TOKEN != '' }}
+        run: npx edgeone pages deploy dist -n nihildigit-dev -t "${{ secrets.EDGEONE_API_TOKEN }}"

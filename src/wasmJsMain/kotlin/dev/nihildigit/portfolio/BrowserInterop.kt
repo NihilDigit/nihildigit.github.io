@@ -36,9 +36,11 @@ import kotlinx.coroutines.await
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.jetbrains.skia.Image as SkiaImage
+import org.khronos.webgl.Int32Array
 import org.khronos.webgl.Uint8Array
 import org.khronos.webgl.get
 import org.khronos.webgl.set
+import kotlinx.coroutines.delay
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.HTMLImageElement
 import org.w3c.dom.HTMLVideoElement
@@ -209,22 +211,83 @@ suspend fun fetchText(url: String): String? = runCatching {
 )
 private external fun jsFetchRawBytes(src: String): Promise<Uint8Array?>
 
+@JsFun("(u8) => new Int32Array(u8.buffer, u8.byteOffset, u8.byteLength >> 2)")
+private external fun jsAsInt32View(u8: Uint8Array): Int32Array
+
+private fun copyUint8ToByteArray(u8: Uint8Array): ByteArray {
+    val len = u8.length
+    val out = ByteArray(len)
+    val words = len ushr 2
+    if (words > 0) {
+        val i32 = jsAsInt32View(u8)
+        var bi = 0
+        for (wi in 0 until words) {
+            val v = i32[wi]
+            out[bi] = (v and 0xFF).toByte()
+            out[bi + 1] = ((v ushr 8) and 0xFF).toByte()
+            out[bi + 2] = ((v ushr 16) and 0xFF).toByte()
+            out[bi + 3] = ((v ushr 24) and 0xFF).toByte()
+            bi += 4
+        }
+    }
+    var rem = words shl 2
+    while (rem < len) {
+        out[rem] = u8[rem]
+        rem++
+    }
+    return out
+}
+
 private val decodedBitmapCache = HashMap<String, ImageBitmap>()
-private val decodeConcurrencyGate = Semaphore(2)
+private val desktopDecodeGate = Semaphore(2)
+private val mobileDecodeGate = Semaphore(1)
+
+fun resolvePreviewUrl(src: String, compact: Boolean = window.innerWidth <= 840): String {
+    if (src.endsWith(".avif")) {
+        val size = if (compact) 640 else 1440
+        return "${src.removeSuffix(".avif")}.$size.webp"
+    }
+    if (src.endsWith(".jpg") && (
+            src.startsWith("/tongxing/posters/") ||
+                src == "/anvil/teaser-poster.jpg" ||
+                src == "/anvil/figures/qualitative.jpg" ||
+                src == "/media/about/outside-the-wall.jpg"
+            )
+    ) {
+        val size = if (compact) 640 else 800
+        return "${src.removeSuffix(".jpg")}.$size.webp"
+    }
+    return src
+}
 
 suspend fun loadCachedAvifBitmap(src: String): ImageBitmap? {
     decodedBitmapCache[src]?.let { return it }
-    return decodeConcurrencyGate.withPermit {
+    val compact = window.innerWidth <= 840
+    val gate = if (compact) mobileDecodeGate else desktopDecodeGate
+    return gate.withPermit {
         decodedBitmapCache[src]?.let { return@withPermit it }
         val u8 = runCatching { jsFetchRawBytes(src).await<Uint8Array?>() }
             .getOrNull() ?: return@withPermit null
-        val len = u8.length
-        if (len <= 0) return@withPermit null
-        val bytes = ByteArray(len) { idx -> u8[idx] }
+        if (u8.length <= 0) return@withPermit null
+        val bytes = copyUint8ToByteArray(u8)
         val bmp = runCatching { SkiaImage.makeFromEncoded(bytes).toComposeImageBitmap() }.getOrNull()
             ?: return@withPermit null
         decodedBitmapCache[src] = bmp
+        if (compact) {
+            delay(16)
+        }
         bmp
+    }
+}
+
+suspend fun prewarmPreviewImages(sources: List<String>) {
+    val compact = window.innerWidth <= 840
+    for (src in sources) {
+        val preview = resolvePreviewUrl(src, compact)
+        if (decodedBitmapCache[preview] == null) {
+            loadCachedAvifBitmap(preview)
+            if (compact) delay(24)
+        }
     }
 }
 
@@ -236,28 +299,11 @@ fun ComposeAvifImage(
     contentScale: ContentScale = ContentScale.Crop,
     transparentStage: Boolean = false,
 ) {
-    val compact = window.innerWidth <= 640
-    val preview = if (src.endsWith(".avif")) {
-        val size = if (compact) 900 else 1440
-        "${src.removeSuffix(".avif")}.$size.webp"
-    } else {
-        src
-    }
+    val compact = window.innerWidth <= 840
+    val preview = resolvePreviewUrl(src, compact)
     var bitmap by remember(preview) { mutableStateOf(decodedBitmapCache[preview]) }
 
-    var ready by remember(preview, compact) { mutableStateOf(!compact || bitmap != null) }
-    val preload = if (ready) {
-        Modifier
-    } else {
-        val density = LocalDensity.current.density
-        Modifier.onGloballyPositioned { coordinates ->
-            // Start one screen ahead, then detach the position observer.
-            val top = coordinates.positionInRoot().y
-            val height = window.innerHeight * density
-            if (top < 2 * height && top + coordinates.size.height > -height) ready = true
-        }
-    }
-    if (ready && bitmap == null) {
+    if (bitmap == null) {
         LaunchedEffect(preview) {
             bitmap = loadCachedAvifBitmap(preview)
         }
@@ -269,7 +315,7 @@ fun ComposeAvifImage(
         Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
     }
 
-    Box(modifier = modifier.then(bgMod).then(preload)) {
+    Box(modifier = modifier.then(bgMod)) {
         val content: @Composable (ImageBitmap?) -> Unit = { loaded ->
             if (loaded != null) {
                 Image(
