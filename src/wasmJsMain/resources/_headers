@@ -1,0 +1,20 @@
+/*.wasm
+  Cache-Control: public, max-age=31536000, immutable
+
+/composeResources/*
+  Cache-Control: public, max-age=604800
+
+/media/*
+  Cache-Control: public, max-age=604800
+
+/tongxing/*.mp4
+  Cache-Control: public, max-age=604800
+
+/anvil/*.mp4
+  Cache-Control: public, max-age=604800
+
+/portfolio.js
+  Cache-Control: public, max-age=3600
+
+/*.html
+  Cache-Control: public, max-age=300, must-revalidate
