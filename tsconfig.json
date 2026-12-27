@@ -1,0 +1,11 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    }
+  },
+  "include": [".astro/types.d.ts", "src/components/**/*", "src/data/**/*", "src/layouts/**/*", "src/lib/**/*", "src/pages/**/*", "src/styles/**/*"],
+  "exclude": ["dist", "build", "src/wasmJsMain", "src/commonMain"]
+}

@@ -7,8 +7,8 @@ import sys
 
 from PIL import Image
 
-resources = Path("src/wasmJsMain/resources")
-output = Path(sys.argv[1])
+resources = Path("public")
+output = Path(sys.argv[1]) if len(sys.argv) > 1 else resources
 posters = [
     *(resources / "tongxing/posters").glob("*.jpg"),
     resources / "anvil/figures/qualitative.jpg",

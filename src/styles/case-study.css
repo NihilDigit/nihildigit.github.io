@@ -1,0 +1,182 @@
+/* Shared editorial & academic layout styles for /tongxing and /anvil */
+
+.paper-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.paper-section {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.paper-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.paper-title-display {
+  margin: 0;
+  color: var(--md-on-surface);
+}
+
+.paper-subtitle {
+  margin: 0;
+  color: var(--md-on-surface-variant);
+}
+
+.paper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+  transition: filter 140ms var(--ease-expressive);
+}
+.action-pill:hover {
+  filter: brightness(0.95);
+}
+html[data-theme="dark"] .action-pill:hover {
+  filter: brightness(1.14);
+}
+.action-pill.is-primary {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+.action-pill.is-primary:hover {
+  filter: brightness(1.08);
+}
+
+.section-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.section-divider {
+  border: none;
+  border-top: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
+  margin: 0;
+}
+.section-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-num {
+  color: var(--md-primary);
+}
+.section-title {
+  margin: 0;
+  color: var(--md-on-surface);
+}
+
+.subsection-title {
+  margin: 6px 0 0;
+  color: var(--md-on-surface);
+}
+
+.paper-p {
+  margin: 0;
+  color: var(--md-on-surface);
+}
+
+.paper-bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.paper-bullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--md-on-surface);
+}
+.bullet-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--md-primary) 78%, transparent);
+  margin-top: 10px;
+  flex-shrink: 0;
+}
+
+.paper-callout {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--card-surface);
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
+}
+.callout-label {
+  color: var(--md-primary);
+}
+.callout-body {
+  margin: 0;
+  color: var(--md-on-surface-variant);
+}
+
+.paper-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.paper-figure-frame {
+  padding: 8px;
+  border-radius: var(--radius-lg);
+  background: var(--md-surface);
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
+  cursor: pointer;
+  overflow: hidden;
+}
+.paper-figure-frame img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  object-fit: contain;
+}
+.paper-caption {
+  margin: 0;
+  color: var(--md-on-surface-variant);
+}
+
+/* SVG Diagram Frame */
+.diagram-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.diagram-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  background: var(--card-surface);
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
+  padding: 14px;
+}
+.diagram-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}

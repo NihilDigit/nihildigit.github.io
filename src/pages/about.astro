@@ -1,0 +1,921 @@
+---
+import PortfolioLayout from '../layouts/PortfolioLayout.astro';
+import Icon from '../components/Icon.astro';
+import BiText from '../components/BiText.astro';
+import { PortfolioContent } from '../data/portfolio';
+import { previewSrc } from '../lib/editorial';
+---
+
+<PortfolioLayout
+  route="about"
+  title="About — NihilDigit"
+  description="About NihilDigit (Shibo Liu), Class of 2027 undergraduate building cross-platform apps and mobile AI systems."
+  canonicalPath="/about"
+>
+  <div class="wall-stage" id="wall-stage" data-state="intact" data-rebuilt="3">
+    <!-- Mortar backdrop layer -->
+    <div class="wall-mortar" id="wall-mortar"></div>
+
+    <!-- Running-bond masonry courses -->
+    <div class="wall-grid" id="wall-grid">
+      <!-- Top cropped bleed row (Desktop only, tier 3 / top) -->
+      <div class="wall-row desktop-only" style="height: 44px;">
+        <div class="brick blank" data-tier="3" style="flex: 0.90; --dx: -46px; --rot: -9deg; --delay: 310ms;"></div>
+        <div class="brick blank" data-tier="3" style="flex: 1.00; --dx: -18px; --rot: -5deg; --delay: 300ms;"></div>
+        <div class="brick blank" data-tier="3" style="flex: 1.00; --dx: 22px; --rot: 6deg; --delay: 300ms;"></div>
+        <div class="brick blank" data-tier="3" style="flex: 0.50; --dx: 50px; --rot: 10deg; --delay: 320ms;"></div>
+      </div>
+
+      <!-- Top full blank row (tier 3) -->
+      <div class="wall-row top-blank-row">
+        <div class="brick blank" data-tier="3" style="flex: 0.55; --dx: -42px; --rot: -8deg; --delay: 290ms;"></div>
+        <div class="brick blank" data-tier="3" style="flex: 1.00; --dx: -16px; --rot: -4deg; --delay: 280ms;"></div>
+        <div class="brick blank" data-tier="3" style="flex: 1.00; --dx: 20px; --rot: 5deg; --delay: 280ms;"></div>
+        <div class="brick blank desktop-only" data-tier="3" style="flex: 0.75; --dx: 48px; --rot: 9deg; --delay: 300ms;"></div>
+      </div>
+
+      <!-- Course 1 (tier 3): Roles | Approach | Strengths | End cap -->
+      <div class="wall-row wall-content-row row-c1">
+        <div class="mobile-brick-row">
+          <article class="brick card" data-tier="3" style="flex: 0.95; --dx: -44px; --rot: -8deg; --delay: 200ms;">
+            <BiText tag="h2" class="t-title-small-em brick-title" zh="寻找哪些方向的工作？" en="What roles are sought?" />
+            <BiText
+              tag="p"
+              class="t-body-medium brick-body"
+              zh="2027 届本科生，已完成全部课程，可即刻实习或全职到岗。关注软件工程、跨端客户端与 AI 应用工程方向，地点不限，支持远程。"
+              en="Class of 2027 undergraduate with coursework completed and immediate availability. Open to internships and full-time roles in software engineering, cross-platform clients, and AI application engineering, anywhere or remote."
+            />
+          </article>
+          <div class="brick blank mobile-cap" data-tier="3" style="--dx: 48px; --rot: 9deg; --delay: 210ms;"></div>
+        </div>
+
+        <div class="mobile-brick-row">
+          <div class="brick blank mobile-cap" data-tier="3" style="--dx: -48px; --rot: -9deg; --delay: 215ms;"></div>
+          <article class="brick card" data-tier="3" style="flex: 1.00; --dx: 8px; --rot: 4deg; --delay: 220ms;">
+            <BiText tag="h2" class="t-title-small-em brick-title" zh="如何推进项目？" en="How are projects built?" />
+            <BiText
+              tag="p"
+              class="t-body-medium brick-body"
+              zh="从具体使用场景出发确定产品形态，借助 Coding Agent 快速验证原型并推进实现，在长期维护与开源代码评审中沉淀工程经验。"
+              en="Shaping product direction from concrete usage, using Coding Agents to validate prototypes and ship implementations, and refining engineering judgment through long-term maintenance and open-source review."
+            />
+          </article>
+        </div>
+
+        <div class="mobile-brick-row">
+          <article class="brick card" data-tier="3" style="flex: 1.00; --dx: 42px; --rot: 8.5deg; --delay: 240ms;">
+            <BiText tag="h2" class="t-title-small-em brick-title" zh="优势与不足？" en="Strengths and gaps?" />
+            <BiText
+              tag="p"
+              class="t-body-medium brick-body"
+              zh="能够借助 AI 快速切入陌生技术栈，把想法做成真实可用的软件，实践覆盖跨端应用、开发工具与端侧推理。但实际工程经验尚浅，对底层原理的理解还不够透彻，正在长期维护与开源协作中认真积累。"
+              en="Able to ramp into unfamiliar stacks quickly with AI and turn ideas into working software across cross-platform apps, developer tooling, and on-device inference. Still early in engineering depth and systems fundamentals, building both steadily through ongoing maintenance and open-source collaboration."
+            />
+          </article>
+          <div class="brick blank mobile-cap" data-tier="3" style="--dx: 50px; --rot: 10deg; --delay: 245ms;"></div>
+        </div>
+
+        <div class="brick blank desktop-only" data-tier="3" style="flex: 0.28; --dx: 58px; --rot: 11deg; --delay: 250ms;"></div>
+      </div>
+
+      <!-- Course 2 (tier 2): Half cap | Education | English | Awards -->
+      <div class="wall-row wall-content-row row-c2">
+        <div class="brick blank desktop-only" data-tier="2" style="flex: 0.32; --dx: -58px; --rot: -11deg; --delay: 130ms;"></div>
+
+        <div class="mobile-pair-row">
+          <article class="brick card" data-tier="2" style="flex: 1.35; --dx: -32px; --rot: -7.5deg; --delay: 140ms;">
+            <BiText tag="h2" class="t-title-small-em brick-title" zh="教育经历" en="Education" />
+            <div class="t-body-medium-em brick-body">
+              <span data-lang="zh">华北理工大学<br />智能科学与技术（理学学士）</span>
+              <span data-lang="en">North China University of Science and Technology<br />B.S. Intelligence Science &amp; Technology</span>
+            </div>
+            <div class="t-label-medium mono tabular brick-muted">2023.09 – 2027.06</div>
+          </article>
+
+          <article class="brick card" data-tier="2" style="flex: 0.85; --dx: 12px; --rot: 4.5deg; --delay: 160ms;">
+            <BiText tag="h2" class="t-title-small-em brick-title" zh="英语" en="English" />
+            <BiText tag="div" class="t-body-medium-em brick-body" zh="大学英语六级" en="College English Test Band 6" />
+            <div class="t-title-medium-em mono tabular brick-muted">545</div>
+          </article>
+        </div>
+
+        <div class="mobile-brick-row">
+          <div class="brick blank mobile-cap" data-tier="2" style="--dx: -50px; --rot: -10deg; --delay: 170ms;"></div>
+          <article class="brick card" data-tier="2" style="flex: 1.05; --dx: 48px; --rot: 9deg; --delay: 180ms;">
+            <BiText tag="h2" class="t-title-small-em brick-title" zh="竞赛奖项" en="Awards" />
+            <div class="award-row">
+              <BiText
+                class="t-body-medium-em brick-body"
+                zh="2026 中国大学生计算机设计大赛全国二等奖（项目负责人）"
+                en="2026 Chinese Collegiate Computing Competition, National 2nd Prize (Lead)"
+              />
+              <a href="/tongxing/4c2026-certificate.pdf" target="_blank" rel="noopener noreferrer" class="subtle-link t-label-large">
+                <BiText zh="证书 PDF" en="Cert" />
+                <Icon name="arrow-outward" size={14} />
+              </a>
+            </div>
+            <BiText
+              tag="div"
+              class="t-body-medium brick-muted"
+              zh="2024 亚太大学生数学建模竞赛二等奖"
+              en="2024 APMCM Second Prize"
+            />
+          </article>
+        </div>
+      </div>
+
+      <!-- Course 3 (tier 1): Papers | Contact & Resume | End cap -->
+      <div class="wall-row wall-content-row row-c3">
+        <div class="mobile-brick-row">
+          <article class="brick card" data-tier="1" style="flex: 1.35; --dx: -42px; --rot: -8deg; --delay: 50ms;">
+            <BiText tag="h2" class="t-title-small-em brick-title" zh="论文" en="Papers" />
+            <div class="paper-entry">
+              <a href="/anvil" class="t-body-medium-em brick-link">ANVIL: Accelerator-Native Video Interpolation via Codec Motion Vector Priors</a>
+              <BiText
+                tag="div"
+                class="t-body-small brick-muted"
+                zh="Shibo Liu，独立一作预印本，arXiv:2603.26835，2026"
+                en="Shibo Liu, sole-author preprint, arXiv:2603.26835, 2026"
+              />
+            </div>
+            <div class="paper-entry">
+              <a href="https://github.com/NihilDigit/RAFNet" target="_blank" rel="noopener noreferrer" class="t-body-medium-em brick-link">RAFNet: A Relation-Aware Adaptive Fusion Network for Dense Classroom Student Behavior Recognition</a>
+              <BiText
+                tag="div"
+                class="t-body-small brick-muted"
+                zh="第三作者，在投 The Visual Computer，2026"
+                en="3rd author, under review at The Visual Computer, 2026"
+              />
+            </div>
+          </article>
+          <div class="brick blank mobile-cap" data-tier="1" style="--dx: 52px; --rot: 11deg; --delay: 55ms;"></div>
+        </div>
+
+        <div class="mobile-brick-row">
+          <div class="brick blank mobile-cap" data-tier="1" style="--dx: -52px; --rot: -11deg; --delay: 60ms;"></div>
+          <article class="brick card contact-brick" data-tier="1" style="flex: 1.53; --dx: 24px; --rot: 6.5deg; --delay: 60ms;">
+            <BiText tag="h2" class="t-title-small-em brick-title" zh="联系与简历" en="Contact & Resume" />
+            <div class="contact-pills">
+              <button type="button" class="contact-pill email-pill" data-copy-email={PortfolioContent.PRIMARY_EMAIL}>
+                <span class="email-icon"><Icon name="mail" size={14} /></span>
+                <span class="email-text-wrap">
+                  <span class="email-addr mono t-label-medium">{PortfolioContent.PRIMARY_EMAIL}</span>
+                  <span class="email-copied t-label-medium-em"><BiText zh="已复制邮箱" en="Email copied" /></span>
+                </span>
+                <span class="email-copy-icon"><Icon name="copy" size={13} /></span>
+                <span class="email-check-icon"><Icon name="check" size={13} /></span>
+              </button>
+
+              <a href={PortfolioContent.GITHUB_URL} target="_blank" rel="noopener noreferrer" class="contact-pill t-label-medium-em">
+                <span>GitHub</span>
+                <Icon name="arrow-outward" size={13} />
+              </a>
+              <a href={PortfolioContent.TELEGRAM_URL} target="_blank" rel="noopener noreferrer" class="contact-pill t-label-medium-em">
+                <span>Telegram</span>
+                <Icon name="arrow-outward" size={13} />
+              </a>
+            </div>
+
+            <div class="contact-cv-row">
+              <a href="/Shibo_Liu_CV_zh.pdf" target="_blank" rel="noopener noreferrer" class="cv-btn t-label-medium-em" data-lang="zh">
+                <span>简历 PDF</span>
+                <Icon name="arrow-outward" size={14} />
+              </a>
+              <a href="/Shibo_Liu_CV.pdf" target="_blank" rel="noopener noreferrer" class="cv-btn t-label-medium-em" data-lang="en">
+                <span>Resume PDF</span>
+                <Icon name="arrow-outward" size={14} />
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div class="brick blank desktop-only" data-tier="1" style="flex: 0.24; --dx: 64px; --rot: 12deg; --delay: 80ms;"></div>
+      </div>
+
+      <!-- Bottom foundation rows (tier 1) -->
+      <div class="wall-row foundation-row">
+        <div class="brick blank" data-tier="1" style="flex: 0.45; --dx: -58px; --rot: -12deg; --delay: 0ms;"></div>
+        <div class="brick blank" data-tier="1" style="flex: 1.00; --dx: -20px; --rot: -6deg; --delay: 10ms;"></div>
+        <div class="brick blank" data-tier="1" style="flex: 1.00; --dx: 24px; --rot: 7deg; --delay: 20ms;"></div>
+        <div class="brick blank desktop-only" data-tier="1" style="flex: 0.95; --dx: 58px; --rot: 12deg; --delay: 20ms;"></div>
+      </div>
+
+      <div class="wall-row desktop-only" style="height: 80px;">
+        <div class="brick blank" data-tier="1" style="flex: 0.90; --dx: -56px; --rot: -12deg; --delay: 0ms;"></div>
+        <div class="brick blank" data-tier="1" style="flex: 1.00; --dx: -16px; --rot: -6deg; --delay: 0ms;"></div>
+        <div class="brick blank" data-tier="1" style="flex: 1.00; --dx: 22px; --rot: 7deg; --delay: 10ms;"></div>
+        <div class="brick blank" data-tier="1" style="flex: 0.50; --dx: 60px; --rot: 13deg; --delay: 10ms;"></div>
+      </div>
+
+      <div class="wall-row desktop-only" style="height: 80px;">
+        <div class="brick blank" data-tier="1" style="flex: 0.50; --dx: -62px; --rot: -13deg; --delay: 0ms;"></div>
+        <div class="brick blank" data-tier="1" style="flex: 1.00; --dx: -22px; --rot: -7deg; --delay: 0ms;"></div>
+        <div class="brick blank" data-tier="1" style="flex: 1.00; --dx: 26px; --rot: 8deg; --delay: 10ms;"></div>
+        <div class="brick blank" data-tier="1" style="flex: 0.90; --dx: 58px; --rot: 13deg; --delay: 10ms;"></div>
+      </div>
+    </div>
+
+    <!-- Draggable Minecraft Mace -->
+    <button
+      type="button"
+      id="wall-hammer"
+      class="wall-hammer"
+      aria-label="Drag to tear down the wall"
+      title="Drag to tear down the wall"
+    >
+      <img src="/icons/mc-mace.png" alt="" width="34" height="34" class="mace-img" draggable="false" />
+    </button>
+
+    <!-- Stencil chant stamps container -->
+    <div id="wall-stamps" class="wall-stamps" aria-hidden="true"></div>
+
+    <!-- Video card revealed behind the torn-down wall -->
+    <div id="outside-card" class="outside-card" hidden>
+      <a
+        href="https://www.bilibili.com/video/BV1gxSpBBEu6/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="outside-card-link"
+      >
+        <div class="outside-thumb">
+          <img src={previewSrc('/media/about/outside-the-wall.jpg', 800)} alt="The Wall - Pink Floyd (Bilibili)" loading="lazy" />
+          <span class="outside-play" aria-hidden="true">
+            <Icon name="play" size={26} />
+          </span>
+        </div>
+        <div class="outside-meta">
+          <div class="t-title-small-em outside-title">
+            【全专精翻+注释解析】迷墙之下的个人悲剧，分裂动荡中的摇滚恢弘歌剧【The Wall-Pink Floyd】
+          </div>
+          <div class="t-label-medium outside-source">
+            <span>Bilibili / 姜来_future</span>
+            <Icon name="arrow-outward" size={13} />
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Always-on-top rebuild pill bar -->
+    <div id="rebuild-bar" class="rebuild-bar" hidden>
+      <span class="t-body-small mono rebuild-quote">“Isn't this where...”</span>
+      <button type="button" id="rebuild-btn" class="rebuild-btn mono t-label-medium">
+        Add a brick to the wall (Pt. 1)
+      </button>
+    </div>
+  </div>
+</PortfolioLayout>
+
+<script>
+  import { playOutsideTheWall, stopOutsideTheWall } from '../lib/outsideTheWallSynth';
+
+  const stage = document.getElementById('wall-stage');
+  const grid = document.getElementById('wall-grid');
+  const hammer = document.getElementById('wall-hammer') as HTMLButtonElement | null;
+  const stampsLayer = document.getElementById('wall-stamps');
+  const outsideCard = document.getElementById('outside-card');
+  const rebuildBar = document.getElementById('rebuild-bar');
+  const rebuildBtn = document.getElementById('rebuild-btn') as HTMLButtonElement | null;
+
+  if (stage && grid && hammer && stampsLayer && outsideCard && rebuildBar && rebuildBtn) {
+    let hitCount = 0;
+    let wallFallen = false;
+    let rebuiltCourses = 3;
+    let revealTimer: number | undefined;
+
+    let dragging = false;
+    let pointerId: number | null = null;
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
+    let dy = 0;
+
+    const triggerShake = () => {
+      grid.classList.remove('is-shaking');
+      void grid.offsetWidth;
+      grid.classList.add('is-shaking');
+    };
+
+    const addStamp = (x: number, y: number, step: number) => {
+      const el = document.createElement('div');
+      el.className = `wall-stamp mono step-${step}`;
+      el.textContent = step === 1 ? 'Tear down the wall?' : step === 2 ? 'Tear down the wall!' : 'TEAR DOWN THE WALL!!';
+      const offsetX = Math.max(8, Math.round(x - (72 + step * 14)));
+      const offsetY = Math.max(8, Math.round(y - 18));
+      el.style.left = `${offsetX}px`;
+      el.style.top = `${offsetY}px`;
+      stampsLayer.appendChild(el);
+    };
+
+    const updateRebuildUi = () => {
+      stage.dataset.rebuilt = String(rebuiltCourses);
+      const label = rebuiltCourses === 0 ? 'Add a brick to the wall' : 'Add another brick to the wall';
+      const part = rebuiltCourses === 0 ? 'Pt. 1' : rebuiltCourses === 1 ? 'Pt. 2' : 'Pt. 3';
+      rebuildBtn.textContent = `${label} (${part})`;
+      outsideCard.hidden = !(wallFallen && rebuiltCourses === 0);
+      rebuildBar.hidden = !(wallFallen && rebuiltCourses < 3);
+    };
+
+    const smashAt = (dropClientX: number, dropClientY: number) => {
+      if (wallFallen) return;
+      hitCount += 1;
+      const rect = stage.getBoundingClientRect();
+      addStamp(dropClientX - rect.left, dropClientY - rect.top, hitCount);
+      triggerShake();
+
+      if (hitCount >= 3) {
+        wallFallen = true;
+        rebuiltCourses = 0;
+        hammer.hidden = true;
+        stage.dataset.state = 'fallen';
+        stage.dataset.rebuilt = '0';
+        playOutsideTheWall();
+
+        if (window.innerWidth < 980) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.clearTimeout(revealTimer);
+        revealTimer = window.setTimeout(() => {
+          stampsLayer.innerHTML = '';
+          updateRebuildUi();
+        }, 720);
+      }
+    };
+
+    hammer.addEventListener('pointerdown', (e) => {
+      if (wallFallen) return;
+      dragging = true;
+      pointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      dx = 0;
+      dy = 0;
+      hammer.classList.add('is-dragging');
+      hammer.setPointerCapture(e.pointerId);
+    });
+
+    hammer.addEventListener('pointermove', (e) => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      dx = e.clientX - startX;
+      dy = e.clientY - startY;
+      hammer.style.transform = `translate(${dx}px, ${dy}px) rotate(-34deg) scale(1.16)`;
+    });
+
+    const finishDrag = (e: PointerEvent, cancelled: boolean) => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      dragging = false;
+      pointerId = null;
+      hammer.classList.remove('is-dragging');
+      hammer.style.transform = '';
+      if (!cancelled && Math.hypot(dx, dy) >= 42) {
+        smashAt(e.clientX, e.clientY);
+      }
+      dx = 0;
+      dy = 0;
+    };
+
+    hammer.addEventListener('pointerup', (e) => finishDrag(e, false));
+    hammer.addEventListener('pointercancel', (e) => finishDrag(e, true));
+
+    rebuildBtn.addEventListener('click', () => {
+      rebuiltCourses = Math.min(3, rebuiltCourses + 1);
+      stage.dataset.state = rebuiltCourses >= 3 ? 'intact' : 'rebuilding';
+      if (rebuiltCourses >= 3) {
+        stopOutsideTheWall();
+        wallFallen = false;
+        hitCount = 0;
+        stampsLayer.innerHTML = '';
+        hammer.hidden = false;
+      }
+      updateRebuildUi();
+    });
+
+    window.addEventListener('pagehide', stopOutsideTheWall);
+  }
+</script>
+
+<style>
+  .wall-stage {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: calc(100dvh - 80px);
+    overflow: hidden;
+    background: var(--md-surface-container-lowest);
+  }
+  .wall-stage[data-state="fallen"] {
+    height: calc(100dvh - 80px);
+  }
+  :global(html[data-theme="dark"]) .wall-stage {
+    background: var(--md-surface-container-low);
+  }
+  @media (min-width: 980px) {
+    .wall-stage,
+    .wall-stage[data-state="fallen"] {
+      height: 100%;
+      min-height: 100%;
+    }
+  }
+
+  .wall-mortar {
+    position: absolute;
+    inset: 0;
+    background: #dce3ec;
+    transition: opacity 700ms ease;
+    pointer-events: none;
+  }
+  :global(html[data-theme="dark"]) .wall-mortar {
+    background: #101419;
+  }
+  .wall-stage[data-state="fallen"] .wall-mortar {
+    opacity: 0;
+  }
+  .wall-stage[data-state="rebuilding"][data-rebuilt="1"] .wall-mortar {
+    opacity: 0.32;
+  }
+  .wall-stage[data-state="rebuilding"][data-rebuilt="2"] .wall-mortar {
+    opacity: 0.64;
+  }
+
+  .wall-grid {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .wall-grid.is-shaking {
+    animation: wall-shake 180ms ease-in-out;
+  }
+  @keyframes wall-shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(10px); }
+    55% { transform: translateX(-8px); }
+    80% { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+  }
+
+  .wall-row {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .top-blank-row {
+    height: 52px;
+  }
+  .foundation-row {
+    height: 54px;
+  }
+  .desktop-only {
+    display: none;
+  }
+
+  .wall-content-row {
+    flex-direction: column;
+  }
+  .row-c2 {
+    display: flex;
+    flex-direction: column;
+  }
+  .mobile-brick-row {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+  }
+  .mobile-pair-row {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+  }
+  .mobile-cap {
+    width: 18px;
+    flex: 0 0 18px;
+  }
+
+  @media (min-width: 760px) {
+    .desktop-only {
+      display: flex;
+    }
+    .mobile-cap {
+      display: none;
+    }
+    .mobile-brick-row,
+    .mobile-pair-row {
+      display: contents;
+    }
+    .top-blank-row {
+      height: 76px;
+    }
+    .foundation-row {
+      height: 80px;
+    }
+    .wall-content-row {
+      flex-direction: row;
+    }
+    .row-c2 {
+      flex-direction: row;
+    }
+  }
+
+  .brick {
+    border-radius: 1px;
+    border: 1px solid #cfd8e3;
+    transition: transform 460ms var(--ease-expressive), opacity 460ms var(--ease-expressive);
+    will-change: transform, opacity;
+  }
+  :global(html[data-theme="dark"]) .brick {
+    border-color: #2b333e;
+  }
+  .brick.blank {
+    background: #fafbfd;
+  }
+  :global(html[data-theme="dark"]) .brick.blank {
+    background: #1a2027;
+  }
+  .brick.card {
+    background: #ffffff;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  :global(html[data-theme="dark"]) .brick.card {
+    background: #1d232b;
+  }
+
+  /* Falling physics */
+  .wall-stage[data-state="fallen"] .brick {
+    transition: transform 1100ms cubic-bezier(0.32, 0, 0.75, 0.25) var(--delay, 0ms),
+      opacity 950ms ease-in var(--delay, 0ms);
+    transform: translate(var(--dx, 0px), 680px) rotate(var(--rot, 0deg));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* 3-step rebuild visibility */
+  .wall-stage[data-state="rebuilding"][data-rebuilt="1"] .brick[data-tier="2"],
+  .wall-stage[data-state="rebuilding"][data-rebuilt="1"] .brick[data-tier="3"],
+  .wall-stage[data-state="rebuilding"][data-rebuilt="2"] .brick[data-tier="3"] {
+    transform: translateY(-44px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .brick-title {
+    margin: 0;
+    color: var(--md-primary);
+  }
+  .brick-body {
+    margin: 0;
+    color: var(--md-on-surface);
+  }
+  .brick-muted {
+    color: var(--md-on-surface-variant);
+  }
+  .brick-link {
+    color: var(--md-on-surface);
+  }
+  .brick-link:hover {
+    color: var(--md-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .award-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+  }
+  .subtle-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    color: var(--md-on-surface-variant);
+  }
+  .subtle-link:hover {
+    background: color-mix(in srgb, var(--md-on-surface) 6%, transparent);
+    color: var(--md-on-surface);
+  }
+
+  .paper-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .contact-brick {
+    justify-content: space-between;
+  }
+  .contact-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .contact-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+  }
+  .contact-pill:hover {
+    filter: brightness(0.95);
+  }
+  :global(html[data-theme="dark"]) .contact-pill:hover {
+    filter: brightness(1.14);
+  }
+
+  /* Copy email pill state */
+  .email-icon,
+  .email-copy-icon {
+    color: var(--md-on-surface-variant);
+    display: inline-flex;
+  }
+  .email-check-icon {
+    color: var(--md-primary);
+    display: none;
+  }
+  .email-text-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .email-copied {
+    position: absolute;
+    color: var(--md-primary);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .email-pill[data-copied="true"] .email-addr { opacity: 0; }
+  .email-pill[data-copied="true"] .email-copied { opacity: 1; }
+  .email-pill[data-copied="true"] .email-icon { color: var(--md-primary); }
+  .email-pill[data-copied="true"] .email-copy-icon { display: none; }
+  .email-pill[data-copied="true"] .email-check-icon { display: inline-flex; }
+
+  .contact-cv-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  .cv-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+  }
+  .cv-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  /* Draggable Minecraft Mace (borderless, no circular backdrop) */
+  .wall-hammer {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: transform 140ms var(--ease-expressive), filter 140ms ease;
+  }
+  .wall-hammer:hover {
+    transform: scale(1.08);
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
+  }
+  .wall-hammer[hidden] {
+    display: none;
+  }
+  .wall-hammer.is-dragging {
+    cursor: grabbing;
+    transition: none;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.32));
+  }
+  .mace-img {
+    width: 34px;
+    height: 34px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    pointer-events: none;
+  }
+  @media (min-width: 760px) {
+    .wall-hammer {
+      top: 66px;
+      right: 26px;
+    }
+  }
+
+  /* Chant Stamps */
+  .wall-stamps {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+  }
+  :global(.wall-stamp) {
+    position: absolute;
+    border-radius: 4px;
+    background: var(--md-inverse-surface);
+    color: var(--md-inverse-on-surface);
+    white-space: nowrap;
+  }
+  :global(.wall-stamp.step-1) {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 5px 12px;
+    transform: rotate(-2deg);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  }
+  :global(.wall-stamp.step-2) {
+    font-size: 19px;
+    font-weight: 600;
+    padding: 6px 14px;
+    transform: rotate(2.4deg);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+  }
+  :global(.wall-stamp.step-3) {
+    font-size: 26px;
+    font-weight: 800;
+    padding: 7px 16px;
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+    transform: rotate(-2.2deg);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Revealed Outside the Wall Card */
+  .outside-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, calc(-50% - 40px));
+    z-index: 6;
+    width: min(420px, calc(100% - 32px));
+    animation: fade-in-up 550ms var(--ease-expressive);
+  }
+  .outside-card[hidden] {
+    display: none;
+  }
+  .outside-card-link {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius-lg-inc);
+    background: var(--md-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-outline-variant) 65%, transparent);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.12);
+  }
+  .outside-thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .outside-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .outside-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-pill);
+    background: rgba(0, 0, 0, 0.62);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .outside-meta {
+    padding: 2px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .outside-title {
+    color: var(--md-on-surface);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .outside-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--md-on-surface-variant);
+  }
+
+  /* Rebuild Floating Bar: centered inside wall-stage on desktop, fixed bottom on mobile */
+  .rebuild-bar {
+    position: fixed;
+    left: 50%;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 14px;
+    padding: 8px 10px 8px 16px;
+    border-radius: 24px;
+    background: var(--md-surface-container-lowest);
+    border: 1px solid var(--md-outline-variant);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    animation: fade-in-bar 450ms var(--ease-expressive);
+    width: max-content;
+    max-width: calc(100% - 24px);
+  }
+  @media (min-width: 980px) {
+    .rebuild-bar {
+      position: absolute;
+      bottom: 28px;
+      flex-wrap: nowrap;
+      padding: 6px 6px 6px 18px;
+      border-radius: var(--radius-pill);
+    }
+  }
+  .rebuild-bar[hidden] {
+    display: none;
+  }
+  .rebuild-quote {
+    font-style: italic;
+    color: var(--md-on-surface-variant);
+    white-space: nowrap;
+  }
+  .rebuild-btn {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    white-space: nowrap;
+  }
+  .rebuild-btn:hover {
+    filter: brightness(0.96);
+  }
+
+  @media (max-width: 480px) {
+    .rebuild-bar {
+      width: calc(100% - 24px);
+      padding: 10px 12px;
+      gap: 8px;
+    }
+    .rebuild-btn {
+      width: 100%;
+    }
+  }
+
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% - 24px));
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, calc(-50% - 36px));
+    }
+  }
+  .rebuild-bar {
+    animation-name: fade-in-bar;
+  }
+  @keyframes fade-in-bar {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 10px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+</style>

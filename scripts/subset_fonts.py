@@ -15,8 +15,8 @@ from fontTools.ttLib import TTFont
 from fontTools.subset import Options, Subsetter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "src" / "commonMain" / "composeResources" / "font"
-CACHE_DIR = ROOT / "build" / "font-cache"
+OUT_DIR = ROOT / "public" / "fonts"
+CACHE_DIR = ROOT / ".cache" / "font-cache"
 
 USER_FONTS = pathlib.Path.home() / r"AppData\Local\Microsoft\Windows\Fonts"
 SYS_FONTS = pathlib.Path(r"C:\Windows\Fonts")
@@ -80,7 +80,9 @@ def collect_repo_codepoints() -> set[int]:
             continue
         for p in base.rglob("*"):
             if p.is_file() and p.suffix.lower() in {
-                ".kt",
+                ".astro",
+                ".ts",
+                ".tsx",
                 ".json",
                 ".typ",
                 ".html",

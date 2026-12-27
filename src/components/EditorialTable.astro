@@ -1,0 +1,159 @@
+---
+import BiText from './BiText.astro';
+
+export interface TableRowSpec {
+  zh: string[];
+  en: string[];
+}
+
+interface Props {
+  captionZh: string;
+  captionEn: string;
+  headersZh: string[];
+  headersEn: string[];
+  rows: TableRowSpec[];
+  rightAlignedColumns?: number[];
+  monoColumns?: number[];
+  highlightRows?: number[];
+  minWidth?: number;
+  footnoteZh?: string;
+  footnoteEn?: string;
+}
+
+const {
+  captionZh,
+  captionEn,
+  headersZh,
+  headersEn,
+  rows,
+  rightAlignedColumns = [],
+  monoColumns = [],
+  highlightRows = [],
+  minWidth = 600,
+  footnoteZh,
+  footnoteEn,
+} = Astro.props;
+
+const rightSet = new Set(rightAlignedColumns);
+const monoSet = new Set(monoColumns);
+const hlSet = new Set(highlightRows);
+const colCount = headersZh.length;
+---
+
+<div class="etable-wrap">
+  <BiText tag="div" class="t-label-large-em etable-caption" zh={captionZh} en={captionEn} />
+
+  <div class="etable-scroll">
+    <table class="etable" style={`min-width: ${minWidth}px;`}>
+      <thead>
+        <tr>
+          {headersZh.map((zh, i) => (
+            <th class:list={['t-label-medium-em', rightSet.has(i) && 'is-right']}>
+              <BiText zh={zh} en={headersEn[i] ?? zh} />
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row, rIdx) => {
+          const isBand = row.zh.length === 1;
+          if (isBand) {
+            return (
+              <tr class="etable-band">
+                <td colspan={colCount} class="t-label-medium-em">
+                  <BiText zh={row.zh[0]} en={row.en[0] ?? row.zh[0]} />
+                </td>
+              </tr>
+            );
+          }
+          const isHl = hlSet.has(rIdx);
+          return (
+            <tr class:list={[isHl && 'is-highlight']}>
+              {row.zh.map((cellZh, cIdx) => {
+                const cellEn = row.en[cIdx] ?? cellZh;
+                const same = cellZh === cellEn;
+                return (
+                  <td
+                    class:list={[
+                      't-body-small',
+                      rightSet.has(cIdx) && 'is-right',
+                      monoSet.has(cIdx) && 'mono tabular',
+                      isHl && 'is-bold',
+                    ]}
+                  >
+                    {same ? cellZh : <BiText zh={cellZh} en={cellEn} />}
+                  </td>
+                );
+              })}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  {footnoteZh && footnoteEn && (
+    <BiText tag="p" class="t-body-small etable-footnote" zh={footnoteZh} en={footnoteEn} />
+  )}
+</div>
+
+<style>
+  .etable-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .etable-caption {
+    color: var(--md-on-surface);
+  }
+  .etable-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    background: var(--card-surface);
+    border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
+  }
+  .etable {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .etable thead tr {
+    background: color-mix(in srgb, var(--md-surface-container-highest) 55%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--md-outline-variant) 75%, transparent);
+  }
+  .etable th {
+    padding: 10px 14px;
+    color: var(--md-on-surface-variant);
+    font-weight: 600;
+  }
+  .etable td {
+    padding: 9px 14px;
+    color: color-mix(in srgb, var(--md-on-surface) 90%, transparent);
+    border-bottom: 0.5px solid color-mix(in srgb, var(--md-outline-variant) 35%, transparent);
+  }
+  .etable tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .etable tr.is-highlight {
+    background: color-mix(in srgb, var(--md-primary-container) 28%, transparent);
+  }
+  .etable td.is-bold {
+    font-weight: 600;
+    color: var(--md-on-surface);
+  }
+  .etable tr.etable-band {
+    background: color-mix(in srgb, var(--md-surface-container-high) 45%, transparent);
+  }
+  .etable tr.etable-band td {
+    padding: 7px 14px;
+    color: var(--md-primary);
+  }
+  .is-right {
+    text-align: right;
+  }
+  .etable-footnote {
+    margin: 0;
+    color: var(--md-on-surface-variant);
+  }
+</style>

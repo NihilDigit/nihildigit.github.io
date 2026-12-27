@@ -1,0 +1,425 @@
+---
+import PortfolioLayout from '../layouts/PortfolioLayout.astro';
+import '../styles/case-study.css';
+import Icon from '../components/Icon.astro';
+import BiText from '../components/BiText.astro';
+import ClickToPlayVideo from '../components/ClickToPlayVideo.astro';
+import EditorialTable from '../components/EditorialTable.astro';
+import TongXingDiagrams from '../components/TongXingDiagrams.astro';
+import { PortfolioContent } from '../data/portfolio';
+
+const demos = PortfolioContent.tongxingSafetyDemos;
+const screens = PortfolioContent.tongxingAppScreens;
+---
+
+<PortfolioLayout
+  route="tongxing"
+  title="TongXing — NihilDigit"
+  description="On-device 15 Hz obstacle warning and local 1.7B voice agent on one Android phone (Chinese Collegiate Computing Competition National 2nd Prize)."
+  canonicalPath="/tongxing"
+  ogImage="https://nihildigit.dev/tongxing/posters/street.jpg"
+>
+  <!-- Header -->
+  <section class="paper-stack">
+    <div class="paper-header-row">
+      <BiText tag="h1" class="t-display-small-em paper-title-display" zh="同行（TongXing）" en="TongXing" />
+      <a href="/tongxing/4c2026-certificate.pdf" target="_blank" rel="noopener noreferrer" class="action-pill t-label-medium-em">
+        <Icon name="award" size={15} />
+        <BiText
+          zh="2026 中国大学生计算机设计大赛全国二等奖"
+          en="2026 Chinese Collegiate Computing Competition, National 2nd Prize"
+        />
+        <Icon name="arrow-outward" size={13} />
+      </a>
+    </div>
+
+    <BiText
+      tag="p"
+      class="t-title-small paper-subtitle"
+      zh="面向视障出行的端侧避障与语音助理系统，项目负责人"
+      en="On-device obstacle sensing and voice agent for visually impaired users, project lead"
+    />
+
+    <BiText
+      tag="p"
+      class="t-body-large paper-p"
+      zh="视障出行工具长期受制于速度与语义的割裂：盲杖与超声外设反应快，却只能提供近地接触或粗粒度距离提示；云端视觉应用语义丰富，但网络往返延迟超出防撞反应窗口，且在地铁、电梯或弱网路段中断。同行尝试在单部安卓手机上把这两条链路收拢到一起：利用端侧 NPU 并行运行三路视觉模型维持 15 Hz 离线语义避障，同时在独立 GPU 通道部署本地语音助理，通过纯语音串联导航、打车、票务与屏幕朗读。"
+      en="Assistive mobility tools have long forced a split between speed and semantics: canes and ultrasonic hardware react quickly but offer only near-ground or coarse distance cues, whereas cloud vision apps provide rich descriptions at round-trip latencies that miss collision windows and fail offline. TongXing converges both paths onto one Android phone, running three parallel vision models on the NPU for 15 Hz offline semantic warnings while hosting a local voice agent on the GPU to orchestrate navigation, ride-hailing, rail queries, and screen reading."
+    />
+
+    <div class="paper-actions">
+      <a href="https://github.com/NihilDigit/tongxing" target="_blank" rel="noopener noreferrer" class="action-pill t-label-medium-em">
+        <Icon name="github" size={15} />
+        <BiText zh="GitHub 代码仓库" en="GitHub" />
+        <Icon name="arrow-outward" size={13} />
+      </a>
+      <a href="/tongxing/4c2026-certificate.pdf" target="_blank" rel="noopener noreferrer" class="action-pill t-label-medium-em">
+        <Icon name="award" size={15} />
+        <BiText zh="获奖证书 PDF" en="Certificate PDF" />
+        <Icon name="arrow-outward" size={13} />
+      </a>
+      <a href="/tongxing/tongxing-report.pdf" target="_blank" rel="noopener noreferrer" class="action-pill is-primary t-label-medium-em">
+        <Icon name="arrow-outward" size={14} />
+        <BiText zh="完整开发报告 PDF" en="Technical Report PDF" />
+      </a>
+    </div>
+  </section>
+
+  <!-- Section 01 -->
+  <section class="paper-section">
+    <div class="section-heading">
+      <hr class="section-divider" />
+      <div class="section-heading-row">
+        <span class="t-title-large-em mono tabular section-num">01</span>
+        <BiText tag="h2" class="t-title-large-em section-title" zh="系统架构" en="System architecture" />
+      </div>
+    </div>
+
+    <BiText
+      tag="p"
+      class="t-body-large paper-p"
+      zh="正常步行速度约 1.2 m/s，人体对突发障碍的反应时间约 300 ms；叠加系统处理与语音输出后，避障链路的端到端延迟需控制在 320 ms 以内才具备防撞意义。现有方案很难同时满足低延迟与高语义：传统盲杖探测距离约 1 米且覆盖不到悬空障碍；超声盲杖延迟约 50 ms 但缺乏类别与运动趋势判断；智能眼镜需要额外购置和充电；依赖云端视觉大模型的手机应用虽然描述完整，往返延迟普遍在 377 至 1300 ms 以上，且断网即失效。"
+      en="At a normal walking pace of ~1.2 m/s and human reaction time near 300 ms, collision warnings must complete end-to-end within ~320 ms. Existing tools struggle to combine speed with semantics: physical canes reach only ~1 m along the ground, ultrasonic canes react in ~50 ms without identifying object classes or motion, smart glasses add cost and charging friction, and cloud vision apps incur 377 to 1300+ ms round-trip latency while dropping out offline."
+    />
+
+    <BiText
+      tag="p"
+      class="t-body-large paper-p"
+      zh="系统因此将实时避障与日常语音交互拆为两条硬件隔离的执行链路：视觉感知绑定在骁龙 8 Gen 3 的 Hexagon NPU 上离线常驻，语言模型通过 OpenCL 后端独立运行在 Adreno GPU 上，离线中文语音识别与语音合成运行在 CPU 上。两条链路共享单一音频输出通道，一旦前方出现紧急障碍，安全预警立即打断正在进行的语音助理播报，避免复杂对话拖慢防撞反应。"
+      en="TongXing pins the two workloads to separate compute units on Snapdragon 8 Gen 3: continuous visual perception runs offline on the Hexagon NPU, the local language model runs on the Adreno GPU via OpenCL, and offline Mandarin speech recognition and TTS run on the CPU. Both paths share one audio arbiter where urgent obstacle alerts immediately preempt ongoing assistant speech."
+    />
+
+    <TongXingDiagrams kind="architecture" />
+
+    <EditorialTable
+      captionZh="表 1：典型视障避障路线的延迟与语义对比"
+      captionEn="Table 1: Latency and semantic comparison across obstacle-warning approaches"
+      headersZh={['技术路线', '端到端延迟', '语义与服务能力', '硬件与离线条件']}
+      headersEn={['Approach', 'End-to-end latency', 'Semantics & task integration', 'Hardware & offline']}
+      monoColumns={[1]}
+      highlightRows={[4]}
+      minWidth={620}
+      rows={[
+        { zh: ['超声盲杖', '约 50 ms', '仅粗粒度距离提示，无类别与轨迹', '需专用盲杖，离线可用'], en: ['Ultrasonic cane', '~50 ms', 'Coarse distance ping only; no class or trajectory', 'Dedicated cane, offline'] },
+        { zh: ['CV 智能手杖', '150–200 ms', '基础目标类别识别，无生活服务联动', '需专用手杖，离线可用'], en: ['CV smart cane', '150–200 ms', 'Basic object classes; no service orchestration', 'Dedicated cane, offline'] },
+        { zh: ['智能眼镜 / 穿戴设备', '125–320 ms', '部分语义预警，多任务下延迟可达 500 ms+', '需专用穿戴外设'], en: ['Smart glasses / wearables', '125–320 ms', 'Partial semantics; >500 ms under multitasking', 'Dedicated wearable hardware'] },
+        { zh: ['手机 + 云端视觉大模型', '377–1300+ ms', '场景描述丰富，但远超 320 ms 防撞基准', '依赖稳定网络'], en: ['Phone + cloud VLM', '377–1300+ ms', 'Rich descriptions; exceeds 320 ms safety threshold', 'Requires network connection'] },
+        { zh: ['同行（本系统）', '35.16 ms (P95 47.07 ms)', '类别、方位、米制距离、碰撞时间分级与语音服务', '普通安卓手机，避障全离线'], en: ['TongXing (this system)', '35.16 ms (P95 47.07 ms)', 'Class, direction, metric distance, TTC + voice agent', 'Standard phone, offline safety'] },
+      ]}
+    />
+  </section>
+
+  <!-- Section 02 -->
+  <section class="paper-section">
+    <div class="section-heading">
+      <hr class="section-divider" />
+      <div class="section-heading-row">
+        <span class="t-title-large-em mono tabular section-num">02</span>
+        <BiText tag="h2" class="t-title-large-em section-title" zh="实时视觉避障" en="Real-time visual obstacle warning" />
+      </div>
+    </div>
+
+    <BiText
+      tag="p"
+      class="t-body-large paper-p"
+      zh="使用手机单目摄像头进行户外步行避障，需要同时解决三个问题：单目深度网络只输出相对远近，缺乏物理米制尺度；常规目标检测器受限于训练集类别，容易漏检电线杆与配电箱；若对路边静止车辆与树木持续播报，听觉疲劳会令用户很快关闭软件。避障引擎在 NPU 上并行运行三个 8-bit 量化模型，分别由 YOLOX-Small 负责目标检测、MiDaS-V2-Small 负责相对深度估计、FFNet-78S-LowRes 负责语义分割，并在后融合阶段依次处理上述问题。"
+      en="Outdoor obstacle warning from a single smartphone camera must resolve three issues simultaneously: monocular depth models output relative disparity rather than metric distance, standard detectors miss non-COCO hazards such as utility poles, and alerting on every parked car or tree quickly causes audio fatigue. The vision engine runs three INT8 models in parallel on the NPU—YOLOX-Small for detection, MiDaS-V2-Small for relative depth, and FFNet-78S-LowRes for semantic segmentation—and addresses all three issues in a C++ late-fusion stage."
+    />
+
+    <BiText tag="h3" class="t-title-medium-em subsection-title" zh="单目深度尺度恢复" en="Monocular depth scale recovery" />
+
+    <BiText
+      tag="p"
+      class="t-body-large paper-p"
+      zh="碰撞预警依赖物理距离，而 MiDaS 输出的相对深度随画面尺度变化，不具米制单位。由于手机固定于胸前支架，镜头离地高度与俯仰角相对稳定，系统以语义分割提取的路面与人行道区域作为已知几何平面：由安装几何推算相机到地面的理论距离，结合路面像素深度中位数反推当前帧的尺度系数，再将前景障碍物的相对深度换算为米制距离。"
+      en="Collision grading requires physical distance, whereas MiDaS outputs affine-invariant relative depth whose scale drifts across scenes. Because the phone sits in a chest mount at a known height and downward pitch, the system anchors on the road and sidewalk pixels segmented by FFNet: geometric ground distance combined with the median ground depth yields a per-frame scale factor that converts obstacle depth into meters."
+    />
+
+    <TongXingDiagrams kind="scale-recovery" />
+
+    <BiText tag="h3" class="t-title-medium-em subsection-title" zh="双路径提取与轨迹分级" en="Dual-path extraction and trajectory grading" />
+
+    <BiText
+      tag="p"
+      class="t-body-large paper-p"
+      zh="为兼顾细长异形障碍检出率与步行时的听觉安静度，后融合层分三步提取并筛选目标："
+      en="To catch narrow hazards without causing audio fatigue, the late-fusion stage processes obstacles in three steps:"
+    />
+
+    <ul class="paper-bullets t-body-large">
+      <li>
+        <span class="bullet-dot" aria-hidden="true"></span>
+        <BiText
+          zh="检测与语义校验：先取出 YOLOX 检测框，并统计框内语义分割的可通行路面占比，剔除路面上的误检目标。"
+          en="Detection with ground validation: YOLOX bounding boxes are cross-checked against walkable-ground segmentation to reject false positives."
+        />
+      </li>
+      <li>
+        <span class="bullet-dot" aria-hidden="true"></span>
+        <BiText
+          zh="分割掩码兜底：从语义分割标出的障碍物区域中减去已被检测框覆盖的部分，提取有效连通块并按 10% 边缘余量去重，将电线杆、配电箱等未收录障碍纳入预警。"
+          en="Segmentation fallback: Uncovered obstacle pixels in the FFNet mask are grouped into connected components with a 10% margin filter to catch poles and roadside boxes."
+        />
+      </li>
+      <li>
+        <span class="bullet-dot" aria-hidden="true"></span>
+        <BiText
+          zh="跨帧跟踪与分级：采用带宽高比约束的 DeepSORT 配合轻量外观特征持续估计接近速度；日常分级以距离为主，仅当障碍进入 2 米以内且预计 1 秒内碰撞时升级为最高警报，路边静止物体保持安静。"
+          en="Tracking and threat grading: Aspect-ratio constrained DeepSORT with MobileNetV2 appearance features estimates approach velocity; distance sets baseline priority while time-to-collision escalates to CRITICAL only within 2 m and 1 s, keeping parked clutter quiet."
+        />
+      </li>
+    </ul>
+
+    <!-- Safety Video Demos Switcher -->
+    <div class="demo-switcher" data-demo-switcher>
+      <div class="demo-pills" role="tablist">
+        {demos.map((demo, idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            class:list={[
+              'demo-pill',
+              idx === 0 && 'pill-lead is-checked t-label-large-em',
+              idx > 0 && idx < demos.length - 1 && 'pill-mid t-label-large',
+              idx === demos.length - 1 && 'pill-trail t-label-large',
+            ]}
+            data-demo-tab={idx}
+          >
+            <BiText zh={demo.labelZh} en={demo.labelEn} />
+          </button>
+        ))}
+      </div>
+
+      {demos.map((demo, idx) => (
+        <div class="demo-panel" data-demo-panel={idx} hidden={idx !== 0}>
+          <div class="demo-video-col">
+            <ClickToPlayVideo
+              src={demo.videoSrc}
+              poster={demo.posterSrc}
+              aspectRatio={demo.aspectRatio}
+              alt={demo.labelEn}
+            />
+          </div>
+          <div class="demo-info-col">
+            <BiText tag="h4" class="t-title-medium-em demo-title" zh={demo.labelZh} en={demo.labelEn} />
+            <BiText tag="p" class="t-body-medium demo-caption" zh={demo.captionZh} en={demo.captionEn} />
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <TongXingDiagrams kind="latency" />
+  </section>
+
+  <!-- Section 03 -->
+  <section class="paper-section">
+    <div class="section-heading">
+      <hr class="section-divider" />
+      <div class="section-heading-row">
+        <span class="t-title-large-em mono tabular section-num">03</span>
+        <BiText tag="h2" class="t-title-large-em section-title" zh="本地语音助理" en="Local voice assistant" />
+      </div>
+    </div>
+
+    <BiText
+      tag="p"
+      class="t-body-large paper-p"
+      zh="路线导航、叫车与车票查询分散在不同触屏应用中，视障用户仅靠读屏很难顺畅完成连续操作。受限于与视觉引擎共享的手机内存，本地常驻语言模型选定为体积约 1.1 GB 的 4-bit 量化 Qwen3-1.7B，通过 llama.cpp 的 OpenCL 后端独立运行在骁龙 8 Gen 3 的 Adreno 750 GPU 上。移动端 OpenCL 适配中主要解决了两处底层兼容问题："
+      en="Navigation, ride-hailing, and train queries live across separate touch-first apps that are slow to operate via screen readers. Sharing memory with the vision pipeline limits the local LLM to 4-bit quantized Qwen3-1.7B at ~1.1 GB, deployed on Adreno 750 via llama.cpp OpenCL. Bringing up OpenCL on Snapdragon 8 Gen 3 required two targeted fixes:"
+    />
+
+    <ul class="paper-bullets t-body-large">
+      <li>
+        <span class="bullet-dot" aria-hidden="true"></span>
+        <BiText
+          zh="关闭 Flash Attention：Adreno OpenCL 驱动不支持该算子，关闭并将 KV Cache 切换为 F16 后恢复标准注意力路径。"
+          en="Disable Flash Attention: Adreno OpenCL drivers do not support Flash Attention; disabling it and switching the KV cache to F16 restores standard attention."
+        />
+      </li>
+      <li>
+        <span class="bullet-dot" aria-hidden="true"></span>
+        <BiText
+          zh="禁用 ARM KleidiAI：在编译期关闭与 OpenCL 后端存在内存管理冲突的 KleidiAI 与 CPU Repack 路径。"
+          en="Disable ARM KleidiAI: Disabling KleidiAI and CPU Repack at build time resolves memory management conflicts with the OpenCL backend."
+        />
+      </li>
+    </ul>
+
+    <BiText
+      tag="p"
+      class="t-body-large paper-p"
+      zh="把原始商业地图与出行接口直接交给 1.7B 小模型调用，长哈希 ID 抄错、上下文溢出与多轮死循环发生率很高。运行时在模型外围做了三层收敛："
+      en="Exposing raw commercial map and travel APIs directly to a 1.7B model leads to miscopied hashes, context overflow, and stalled loops. The runtime constrains the task surface in three ways:"
+    />
+
+    <ul class="paper-bullets t-body-large">
+      <li>
+        <span class="bullet-dot" aria-hidden="true"></span>
+        <BiText
+          zh="复合工具与短代号：将多步外部接口合并为单一语义指令，例如一次叫车自动串起估价、下单与状态轮询，后台把几十位的地理哈希 ID 映射为 L1、L2、L3 短代号供模型引用。"
+          en="Composite tools and short IDs: Multi-step MCP sequences are collapsed into single semantic actions while 32-character POI hashes are aliased to L1/L2/L3 handles."
+        />
+      </li>
+      <li>
+        <span class="bullet-dot" aria-hidden="true"></span>
+        <BiText
+          zh="返回结果裁剪：结果回注模型前过滤冗余字段，将周边搜索约 2,000 token 的原始 JSON 压缩至约 200 token，并直接转为适合语音播报的文本。"
+          en="Response pruning: Non-essential JSON fields are stripped before entering the model, compressing nearby-search outputs from ~2,000 to ~200 tokens formatted for speech."
+        />
+      </li>
+      <li>
+        <span class="bullet-dot" aria-hidden="true"></span>
+        <BiText
+          zh="前缀缓存与执行短路：启动时预填充并常驻系统提示词与工具定义的 KV Cache 以缩短首字响应；无需二次总结的执行类指令在工具完成后直接播报并结束循环。"
+          en="Prefix KV reuse and short-circuiting: System prompt and tool-schema KV cache are pre-warmed and reused across turns, while terminal actions finish immediately without an extra generation pass."
+        />
+      </li>
+    </ul>
+
+    <!-- 4-up phone row -->
+    <div class="phone-grid">
+      <div class="phone-item">
+        <ClickToPlayVideo
+          src="/tongxing/videos/navigate-to.mp4"
+          poster="/tongxing/posters/navigate-to.jpg"
+          aspectRatio={1264 / 2780}
+          alt="Voice route navigation"
+        />
+        <BiText tag="span" class="t-label-medium phone-label" zh="语音发起步行导航" en="Voice route navigation" />
+      </div>
+
+      {screens.map((sc) => (
+        <div class="phone-item">
+          <div
+            class="phone-shot-frame"
+            data-lightbox-image={sc.src}
+            data-caption-zh={sc.labelZh}
+            data-caption-en={sc.labelEn}
+          >
+            <img src={sc.src} alt={sc.labelEn} loading="lazy" decoding="async" style={`aspect-ratio: ${sc.aspectRatio};`} />
+          </div>
+          <BiText tag="span" class="t-label-medium phone-label" zh={sc.labelZh} en={sc.labelEn} />
+        </div>
+      ))}
+    </div>
+  </section>
+</PortfolioLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-demo-switcher]').forEach((sw) => {
+    const tabs = Array.from(sw.querySelectorAll<HTMLButtonElement>('[data-demo-tab]'));
+    const panels = Array.from(sw.querySelectorAll<HTMLElement>('[data-demo-panel]'));
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t, i) => {
+          const active = i === idx;
+          t.setAttribute('aria-selected', String(active));
+          t.classList.toggle('is-checked', active);
+          t.classList.toggle('t-label-large-em', active);
+          t.classList.toggle('t-label-large', !active);
+        });
+        panels.forEach((p, i) => {
+          if (i !== idx) {
+            const v = p.querySelector<HTMLVideoElement>('video');
+            v?.pause();
+          }
+          p.hidden = i !== idx;
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .demo-switcher {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .demo-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .demo-pill {
+    height: 36px;
+    padding: 0 16px;
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface-variant);
+    border-radius: var(--radius-xs);
+    transition: background-color 140ms var(--ease-expressive), border-radius 180ms var(--ease-expressive);
+  }
+  .pill-lead {
+    border-radius: var(--radius-pill) var(--radius-xs) var(--radius-xs) var(--radius-pill);
+  }
+  .pill-trail {
+    border-radius: var(--radius-xs) var(--radius-pill) var(--radius-pill) var(--radius-xs);
+  }
+  .demo-pill.is-checked {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    border-radius: var(--radius-pill);
+  }
+
+  .demo-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .demo-panel[hidden] {
+    display: none;
+  }
+  @media (min-width: 600px) {
+    .demo-panel {
+      grid-template-columns: 1fr 0.75fr;
+      gap: 24px;
+    }
+  }
+  .demo-info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .demo-title {
+    margin: 0;
+    color: var(--md-on-surface);
+  }
+  .demo-caption {
+    margin: 0;
+    color: var(--md-on-surface-variant);
+  }
+
+  .phone-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 4px;
+  }
+  @media (min-width: 600px) {
+    .phone-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+  }
+  .phone-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .phone-shot-frame {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--md-surface-container-highest);
+  }
+  .phone-shot-frame img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+  .phone-label {
+    color: var(--md-on-surface-variant);
+  }
+</style>

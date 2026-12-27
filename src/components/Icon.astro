@@ -1,0 +1,229 @@
+---
+type IconName = 'piko' | 'bilby' | 'animeko' | 'science-outlined' | 'science-filled' | 'about-outlined' | 'about-filled' | 'arrow-outward' | 'arrow-back' | 'arrow-forward' | 'arrow-drop-down' | 'award' | 'star' | 'git-fork' | 'issue-closed' | 'download' | 'git-merge' | 'github' | 'dark-mode' | 'light-mode' | 'copy' | 'close' | 'check' | 'info' | 'mail' | 'play' | 'pause' | 'open-in-full' | 'hammer';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 18, class: className = '' } = Astro.props;
+---
+
+{name === 'piko' && (
+  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" class={className} aria-hidden="true">
+    <path d="M10.5 16.8C10.5 14 12.2 11 13.5 9.8C14.2 9 15.5 9.2 16 10.2L20.8 15.2Z" fill="currentColor" />
+    <path d="M37.5 16.8C37.5 14 35.8 11 34.5 9.8C33.8 9 32.5 9.2 32 10.2L27.2 15.2Z" fill="currentColor" />
+    <path d="M15 15H33A7.5 7.5 0 0 1 40.5 22.5V32.5A7.5 7.5 0 0 1 33 40H15A7.5 7.5 0 0 1 7.5 32.5V22.5A7.5 7.5 0 0 1 15 15Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+    <rect x="15.8" y="22.5" width="3.4" height="6.2" rx="1.7" fill="currentColor" />
+    <rect x="28.8" y="22.5" width="3.4" height="6.2" rx="1.7" fill="currentColor" />
+    <path d="M20.8 31.8Q24 35.5 27.2 31.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+  </svg>
+)}
+
+{name === 'bilby' && (
+  <svg width={size} height={size} viewBox="0 0 76 76" fill="none" class={className} aria-hidden="true">
+    <path d="M23 22H38.5A10.5 10.5 0 0 1 38.5 43H40.5A11.5 11.5 0 0 1 40.5 66H23Z" stroke="currentColor" stroke-width="5.4" stroke-linejoin="round" />
+    <ellipse cx="40" cy="31.2" rx="2.6" ry="3.1" fill="currentColor" />
+    <path d="M29 23C27 17.5 25.5 14 25 10" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" />
+    <path d="M40 23C42.5 17.5 44.8 13.5 46 10" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" />
+  </svg>
+)}
+
+{name === 'animeko' && (
+  <svg width={size} height={size} viewBox="0 0 72 72" fill="none" class={className} aria-hidden="true">
+    <g transform="translate(-18 -17)">
+      <path d="m53.7,25.5 l-0.5,1.8 -0.4,1.6a120.4,120.4 0,0 0,-1.7 32.4,64.4 64.4,0 0,0 3.5,14.4L47.2,78A72.3,72.3 0,0 1,44 62.6a74.7,74.7 0,0 1,-0.4 -15.7,2019.8 2019.8,0 0,1 1,-12.5 245.5,245.5 0,0 0,0.8 -7.2v-2l8.3,0.3ZM42.4,32.5a237.4,237.4 0,0 0,21.6 -1c3.4,-0.5 6.7,-1.1 10,-2L74,37a166,166 0,0 1,-35.7 2.4l-4,-0.1 -3.5,-0.2 -0.2,-7.4a465.5,465.5 0,0 1,7.5 0.8h4.3ZM69.9,42a49,49 0,0 1,-1.3 3.7l-0.5,1.8a57.9,57.9 0,0 1,-10.3 18.8,39.6 39.6,0 0,1 -13.2,10 20.5,20.5 0,0 1,-8.1 1.7c-1.6,0 -3,-0.3 -4.3,-1a7.5,7.5 0,0 1,-3.2 -3,11 11,0 0,1 -1.2,-5.3c0,-2.3 0.5,-4.5 1.4,-6.8a28.9,28.9 0,0 1,16.9 -15.4A43.2,43.2 0,0 1,60.4 44c4,0 7.5,0.7 10.6,2.2 3.2,1.4 5.7,3.4 7.4,6 1.8,2.5 2.7,5.4 2.7,8.8a21,21 0,0 1,-1 6.6,17 17,0 0,1 -3.6,6 20.7,20.7 0,0 1,-6.5 4.7,35 35,0 0,1 -10,2.9l-4,-6.8a29,29 0,0 0,10 -2.8,14 14,0 0,0 5.5,-5c1.2,-2 1.8,-4 1.8,-6.1 0,-1.9 -0.5,-3.6 -1.5,-5a9.8,9.8 0,0 0,-4.5 -3.7c-2,-0.9 -4.4,-1.4 -7.3,-1.4a29.2,29.2 0,0 0,-19.2 7c-1.7,1.5 -3,3.1 -4,4.8a10,10 0,0 0,-1.3 4.8c0,1 0.2,1.8 0.7,2.3 0.4,0.5 1.2,0.8 2.2,0.8 1.6,0 3.3,-0.5 5.3,-1.5s4,-2.4 6,-4.3A39.6,39.6 0,0 0,62 40l7.8,2Z" fill="currentColor" />
+    </g>
+  </svg>
+)}
+
+{name === 'science-outlined' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path fill-rule="evenodd" d="M7 3H17V5H15V9.2L19.6 16.8C20.4 18.1 19.5 19.8 17.9 19.8H6.1C4.5 19.8 3.6 18.1 4.4 16.8L9 9.2V5H7ZM11 5V9.8L6.2 17.8H17.8L13 9.8V5Z" />
+  </svg>
+)}
+
+{name === 'science-filled' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M7 3H17V5H15V9.2L19.6 16.8C20.4 18.1 19.5 19.8 17.9 19.8H6.1C4.5 19.8 3.6 18.1 4.4 16.8L9 9.2V5H7Z" />
+  </svg>
+)}
+
+{name === 'about-outlined' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path fill-rule="evenodd" d="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,4c4.41,0 8,3.59 8,8 0,1.85 -0.63,3.55 -1.69,4.9 -1.42,-1.74 -3.9,-2.9 -6.31,-2.9s-4.89,1.16 -6.31,2.9C4.63,15.55 4,13.85 4,12 4,7.59 7.59,4 12,4zM12,6.5c-1.93,0 -3.5,1.57 -3.5,3.5s1.57,3.5 3.5,3.5 3.5,-1.57 3.5,-3.5 -1.57,-3.5 -3.5,-3.5zM12,8.3c0.94,0 1.7,0.76 1.7,1.7s-0.76,1.7 -1.7,1.7 -1.7,-0.76 -1.7,-1.7 0.76,-1.7 1.7,-1.7zM12,20c-1.84,0 -3.54,-0.63 -4.89,-1.68 1.07,-1.36 2.86,-2.32 4.89,-2.32s3.82,0.96 4.89,2.32C15.54,19.37 13.84,20 12,20z" />
+  </svg>
+)}
+
+{name === 'about-filled' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path fill-rule="evenodd" d="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,6c1.93,0 3.5,1.57 3.5,3.5S13.93,13 12,13s-3.5,-1.57 -3.5,-3.5S10.07,6 12,6zM12,20c-2.03,0 -4.43,-0.82 -6.14,-2.88 1.66,-1.73 3.99,-2.62 6.14,-2.62s4.48,0.89 6.14,2.62C16.43,19.18 14.03,20 12,20z" />
+  </svg>
+)}
+
+{name === 'arrow-outward' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M6.4 18L5 16.6L14.6 7H6V5H18V17H16V8.4Z" />
+  </svg>
+)}
+
+{name === 'arrow-back' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M20 11H7.83L13.42 5.41L12 4L4 12L12 20L13.41 18.59L7.83 13H20Z" />
+  </svg>
+)}
+
+{name === 'arrow-forward' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M12 4L10.59 5.41L16.17 11H4V13H16.17L10.59 18.59L12 20L20 12Z" />
+  </svg>
+)}
+
+{name === 'arrow-drop-down' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M7 10L12 15L17 10Z" />
+  </svg>
+)}
+
+{name === 'award' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path fill-rule="evenodd" d="M12,2C8.69,2 6,4.69 6,8c0,2.22 1.21,4.15 3,5.19V22l3,-1.5L15,22v-8.81c1.79,-1.04 3,-2.97 3,-5.19 0,-3.31 -2.69,-6 -6,-6zM12,4c2.21,0 4,1.79 4,4s-1.79,4 -4,4 -4,-1.79 -4,-4 1.79,-4 4,-4zM11,13.92c0.33,0.05 0.66,0.08 1,0.08s0.67,-0.03 1,-0.08v5.28l-1,-0.5 -1,0.5v-5.28z" />
+  </svg>
+)}
+
+{name === 'star' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M12 2.5L14.9 8.6L21.6 9.5L16.7 14.2L17.9 20.9L12 17.7L6.1 20.9L7.3 14.2L2.4 9.5L9.1 8.6Z" />
+  </svg>
+)}
+
+{name === 'git-fork' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M6 3.5C7.38 3.5 8.5 4.62 8.5 6C8.5 7.04 7.87 7.93 6.97 8.31V11H15.03C15.57 11 16 10.57 16 10.03V8.31C15.1 7.93 14.5 7.04 14.5 6C14.5 4.62 15.62 3.5 17 3.5C18.38 3.5 19.5 4.62 19.5 6C19.5 7.04 18.87 7.93 17.97 8.31V10.03C17.97 11.67 16.64 13 15 13H12.5V15.69C13.4 16.07 14 16.96 14 18C14 19.38 12.88 20.5 11.5 20.5C10.12 20.5 9 19.38 9 18C9 16.96 9.63 16.07 10.53 15.69V13H7C5.9 13 5.03 12.1 5.03 11V8.31C4.13 7.93 3.5 7.04 3.5 6C3.5 4.62 4.62 3.5 6 3.5Z" />
+  </svg>
+)}
+
+{name === 'issue-closed' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4ZM16.24 8.76L10.75 14.25L7.76 11.26L6.35 12.67L10.75 17.07L17.65 10.17Z" />
+  </svg>
+)}
+
+{name === 'download' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M11 4H13V12.17L15.59 9.59L17 11L12 16L7 11L8.41 9.59L11 12.17ZM5 18H19V20H5Z" />
+  </svg>
+)}
+
+{name === 'git-merge' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M7 3.5C8.38 3.5 9.5 4.62 9.5 6C9.5 6.96 8.96 7.79 8.16 8.21C8.62 10.45 10.4 12 12.8 12H14.6C15.02 11.12 15.93 10.5 17 10.5C18.38 10.5 19.5 11.62 19.5 13C19.5 14.38 18.38 15.5 17 15.5C15.93 15.5 15.02 14.88 14.6 14H12.8C10.72 14 8.95 13.06 8 11.6V15.79C8.88 16.21 9.5 17.04 9.5 18C9.5 19.38 8.38 20.5 7 20.5C5.62 20.5 4.5 19.38 4.5 18C4.5 17.04 5.12 16.21 6 15.79V8.21C5.12 7.79 4.5 6.96 4.5 6C4.5 4.62 5.62 3.5 7 3.5Z" />
+  </svg>
+)}
+
+{name === 'github' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path fill-rule="evenodd" d="M12 2C6.475 2 2 6.475 2 12C2 16.425 4.8625 20.1625 8.8375 21.4875C9.3375 21.575 9.525 21.275 9.525 21.0125C9.525 20.775 9.5125 19.9875 9.5125 19.15C7 19.6125 6.35 18.5375 6.15 17.975C6.0375 17.6875 5.55 16.8 5.125 16.5625C4.775 16.375 4.275 15.9125 5.1125 15.9C5.9 15.8875 6.4625 16.625 6.65 16.925C7.55 18.4375 8.9875 18.0125 9.5625 17.75C9.65 17.1 9.9125 16.6625 10.2 16.4125C7.975 16.1625 5.65 15.3 5.65 11.475C5.65 10.3875 6.0375 9.4875 6.675 8.7875C6.575 8.5375 6.225 7.5125 6.775 6.1375C6.775 6.1375 7.6125 5.875 9.525 7.1625C10.325 6.9375 11.175 6.825 12.025 6.825C12.875 6.825 13.725 6.9375 14.525 7.1625C16.4375 5.8625 17.275 6.1375 17.275 6.1375C17.825 7.5125 17.475 8.5375 17.375 8.7875C18.0125 9.4875 18.4 10.375 18.4 11.475C18.4 15.3125 16.0625 16.1625 13.8375 16.4125C14.2 16.725 14.5125 17.325 14.5125 18.2625C14.5125 19.6 14.5 20.675 14.5 21.0125C14.5 21.275 14.6875 21.5875 15.1875 21.4875C19.1375 20.1625 22 16.4125 22 12C22 6.475 17.525 2 12 2Z" />
+  </svg>
+)}
+
+{name === 'dark-mode' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M12.3 3.2C8.1 3.4 4.7 6.9 4.7 11.2C4.7 15.6 8.3 19.2 12.7 19.2C16.2 19.2 19.2 17 20.3 13.8C19.6 14 18.9 14.1 18.1 14.1C14.2 14.1 11.1 11 11.1 7.1C11.1 5.7 11.5 4.3 12.3 3.2Z" />
+  </svg>
+)}
+
+{name === 'light-mode' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M12 7C14.76 7 17 9.24 17 12C17 14.76 14.76 17 12 17C9.24 17 7 14.76 7 12C7 9.24 9.24 7 12 7ZM11 1.5H13V4.5H11ZM11 19.5H13V22.5H11ZM1.5 11H4.5V13H1.5ZM19.5 11H22.5V13H19.5Z" />
+  </svg>
+)}
+
+{name === 'copy' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path fill-rule="evenodd" d="M8 3H19V16H8ZM10 5V14H17V5ZM4 7H6V19H16V21H4Z" />
+  </svg>
+)}
+
+{name === 'close' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M6.4 5L12 10.6L17.6 5L19 6.4L13.4 12L19 17.6L17.6 19L12 13.4L6.4 19L5 17.6L10.6 12L5 6.4Z" />
+  </svg>
+)}
+
+{name === 'check' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M9.55 18L3.85 12.3L5.275 10.875L9.55 15.15L18.725 5.975L20.15 7.4Z" />
+  </svg>
+)}
+
+{name === 'info' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4ZM11 7H13V9H11ZM11 11H13V17H11Z" />
+  </svg>
+)}
+
+{name === 'mail' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path fill-rule="evenodd" d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4ZM20 8L12 13L4 8V18H20V8ZM12 11L20 6H4L12 11Z" />
+  </svg>
+)}
+
+{name === 'play' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M8 5.14V18.86L19 12Z" />
+  </svg>
+)}
+
+{name === 'pause' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M6 5H10V19H6ZM14 5H18V19H14Z" />
+  </svg>
+)}
+
+{name === 'open-in-full' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d="M14 3H21V10H19V6.41L14.41 11L13 9.59L17.59 5H14ZM10 21H3V14H5V17.59L9.59 13L11 14.41L6.41 19H10Z" />
+  </svg>
+)}
+
+{name === 'hammer' && (
+  <svg width={size} height={size} viewBox="0 0 16 16" shape-rendering="crispEdges" class={className} aria-hidden="true">
+    {/* Minecraft Mace: Breeze Rod handle (bottom-left to center) */}
+    <rect x="1" y="13" width="2" height="2" fill="#5B7083" />
+    <rect x="2" y="12" width="2" height="2" fill="#7D98B3" />
+    <rect x="3" y="11" width="2" height="2" fill="#B7D4EB" />
+    <rect x="4" y="10" width="2" height="2" fill="#8BA8C4" />
+    <rect x="5" y="9" width="2" height="2" fill="#C9E2F5" />
+    <rect x="6" y="8" width="2" height="2" fill="#6B839B" />
+    {/* Subtle handle highlights & outline */}
+    <rect x="1" y="14" width="1" height="1" fill="#3B4A59" />
+    <rect x="3" y="13" width="1" height="1" fill="#4E6173" />
+    <rect x="4" y="12" width="1" height="1" fill="#5D7388" />
+    <rect x="5" y="11" width="1" height="1" fill="#4E6173" />
+    <rect x="6" y="10" width="1" height="1" fill="#5D7388" />
+    <rect x="2" y="12" width="1" height="1" fill="#DCEEFF" />
+    <rect x="4" y="10" width="1" height="1" fill="#E8F5FF" />
+
+    {/* Minecraft Mace: Heavy Core head (top-right 8x8 block) */}
+    <rect x="7" y="1" width="8" height="8" fill="#343840" />
+    <rect x="8" y="2" width="6" height="6" fill="#5B616E" />
+    {/* Top-left bevel highlight */}
+    <rect x="8" y="2" width="6" height="1" fill="#8A92A1" />
+    <rect x="8" y="2" width="1" height="6" fill="#7B8392" />
+    {/* Bottom-right shadow */}
+    <rect x="8" y="7" width="6" height="1" fill="#434852" />
+    <rect x="13" y="2" width="1" height="6" fill="#434852" />
+    {/* Heavy Core center dark bands & metallic rivets */}
+    <rect x="9" y="4" width="4" height="2" fill="#3A3F4A" />
+    <rect x="10" y="3" width="2" height="4" fill="#3A3F4A" />
+    <rect x="10" y="4" width="2" height="2" fill="#7C8EA6" />
+    <rect x="10" y="4" width="1" height="1" fill="#B8CBE0" />
+    {/* Corner rivets */}
+    <rect x="8" y="2" width="1" height="1" fill="#B2BAC9" />
+    <rect x="13" y="2" width="1" height="1" fill="#6F7785" />
+    <rect x="8" y="7" width="1" height="1" fill="#6F7785" />
+    <rect x="13" y="7" width="1" height="1" fill="#2E323A" />
+  </svg>
+)}

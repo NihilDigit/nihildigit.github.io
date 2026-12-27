@@ -1,50 +1,48 @@
 # nihildigit.dev
 
-Personal portfolio and bilingual Typst CV for **NihilDigit**, built with Kotlin Multiplatform + Compose Multiplatform (`wasmJs`) and Material 3 Expressive, deployed to GitHub Pages at [nihildigit.dev](https://nihildigit.dev).
+Personal portfolio and bilingual Typst CV for **NihilDigit**, built with **Astro** (static HTML + native CSS Material 3 Expressive tokens + zero-framework TypeScript islands) and deployed to GitHub Pages / Cloudflare Pages at [nihildigit.dev](https://nihildigit.dev).
 
 > `README.md` and `CLAUDE.md` are symlinks to `AGENTS.md`. Edit `AGENTS.md` only; do not replace the symlinks with separate copies.
 
 ## Project Structure
 
-- `src/wasmJsMain/kotlin/dev/nihildigit/portfolio/`: Compose Web (`wasmJs`) application:
-  - `Main.kt`: `ComposeViewport` entrypoint, font preloading, pathname/hash routing (`/`, `/tongxing`, `/anvil`, `/about`), and live GitHub stats hydration.
-  - `BrowserInterop.kt`: Browser-composited `<img>` / `<video>` wrappers, cached preview decoding, minimal DOM lightbox overlay, locale/theme persistence, and clipboard interop.
-  - `theme/PortfolioTheme.kt` & `theme/CjkTypography.kt`: Material 3 Expressive light/dark palette, shapes, motion scheme, 30-step typography, and CLREQ dual-face CJK text composer (`Google Sans` + `HarmonyOS Sans SC`).
-  - `ui/AdaptiveShell.kt`: Responsive single-canvas island frame (`SingleCanvasPortfolioFrame`, Compact/Medium/Expanded breakpoints), fish-style path prompt, and scroll restoration.
-  - `ui/Screens.kt`: Unified homepage (`Piko`, `Bilby`, `open-ani / animeko`, and `TongXing` / `ANVIL` cards) using M3 Expressive `HorizontalUncontainedCarousel`, `SegmentedListItem`, and connected `ToggleButton`s.
-  - `ui/TongXingPage.kt` & `ui/AnvilPage.kt`: Dedicated bilingual technical report (`/tongxing`) and full web paper reorganization (`/anvil`, `arXiv:2603.26835`).
-  - `ui/ProjectPages.kt` & `ui/ProjectDiagrams.kt`: Shared academic/editorial layout primitives, click-to-play video cards, and native Compose `Canvas` vector diagrams.
-  - `ui/AboutWallPage.kt`: Interactive Pink Floyd *The Wall* masonry `/about` page.
-  - `ui/Icons.kt`: Custom vector icons for navigation, projects, and actions.
-  - `data/PortfolioData.kt`: Bilingual portfolio data and live GitHub API fetchers (installer & delta package download filtering).
-- `src/commonMain/composeResources/`: Subsetted static TTF weights (`Google Sans`, `HarmonyOS Sans SC`, `JetBrains Mono` via `scripts/subset_fonts.py`) and raster badges.
-- `src/wasmJsMain/resources/`: Static web assets copied into the distribution root: `index.html`, `CNAME`, `llms.txt`, favicons, `media/{piko,bilby,animeko,about}/*`, `tongxing/**` (including `tongxing-report.pdf`), `anvil/**`, `data/openAniPullRequests.json`, and compiled CV PDFs.
+- `src/`: Astro static application:
+  - `layouts/PortfolioLayout.astro`: Single-canvas responsive desktop island (`>= 980px` anchor rail + rounded content island, mobile top bar), fish-style path prompt (`~/NihilDigit`, `~/N/tongxing`), zero-flicker locale/theme init, scroll spy, and global `<dialog>` lightbox.
+  - `styles/theme.css` & `styles/case-study.css`: Material 3 Expressive light/dark palette, shape tokens, 30-step type scale, dual-face `@font-face` (`Google Sans` + `HarmonyOS Sans SC` + `JetBrains Mono`), and academic layout styles.
+  - `lib/editorial.ts` & `components/BiText.astro`: Build-time CLREQ CJK text composer (`U+2006` CJK-Latin spacing, `-0.38em` consecutive fullwidth punctuation squeeze, `U+2060` kinsoku binding) with instant zero-flicker ZH/EN toggling.
+  - `lib/outsideTheWallSynth.ts`: Pure TypeScript 16-bit PCM WAV synthesizer for Pink Floyd's *Outside the Wall* (Bars 1–8).
+  - `data/portfolio.ts`: Bilingual portfolio data and build-time loader for `public/data/liveStats.json` and `public/data/openAniPullRequests.json`.
+  - `components/MediaCarousel.astro`, `ClickToPlayVideo.astro`, `EditorialTable.astro`, `Icon.astro`: Interactive gallery carousels (including animated AVIF click-to-play), click-to-play demo videos, booktabs tables, and vector brand/UI icons.
+  - `components/TongXingDiagrams.astro` & `AnvilDiagrams.astro`: Native inline SVG architecture and scaling diagrams synced with light/dark theme tokens and bilingual labels.
+  - `pages/index.astro`, `tongxing.astro`, `anvil.astro`, `about.astro`: Unified homepage, `/tongxing` technical report, `/anvil` web paper (`arXiv:2603.26835`), and interactive Pink Floyd *The Wall* `/about` page.
+- `public/`: Static web assets copied into `dist/`: `CNAME`, `_headers`, `llms.txt`, `robots.txt`, `sitemap.xml`, favicons, subsetted fonts (`fonts/`), `media/{piko,bilby,animeko,about}/*`, `tongxing/**`, `anvil/**`, `data/*`, and compiled CV PDFs.
 - `cv/`: Single-column bilingual 1-page A4 Typst resumes (`Shibo_Liu_CV.typ`, `Shibo_Liu_CV_zh.typ`), shared template (`template.typ`), and SVG icons (`icons/`).
 
 ## Build & Development Commands
 
-Use the Gradle wrapper (`./gradlew` or `.\gradlew.bat`), uv and Typst. Gradle runs `scripts/media_previews.py` through uv to generate WebP previews from AVIF files in `src/wasmJsMain/resources/media`. Playback and the lightbox use the originals.
+Use Bun, uv, and Typst.
 
 ```bash
-./gradlew compileKotlinWasmJs          # type-check and compile Kotlin/Wasm sources
-./gradlew wasmJsBrowserDevelopmentRun  # start local webpack dev server
-./gradlew wasmJsBrowserDistribution    # build production bundle into build/dist/wasmJs/productionExecutable
+bun install                            # install dependencies
+uv run scripts/media_previews.py public # generate WebP static previews for AVIF & posters
+bun run dev                            # start local Astro dev server
+bun run check                          # run astro check & TypeScript verification
+bun run build                          # build static site into dist/
 
 # Refresh subsetted UI fonts after adding new Chinese characters in src/ or cv/
 uvx --from fonttools python scripts/subset_fonts.py
 
-# Compile bilingual 1-page CV PDFs (optional --input phone=... --input photo=...)
-python scripts/cv_inputs.py
-typst compile --root . cv/Shibo_Liu_CV.typ src/wasmJsMain/resources/Shibo_Liu_CV.pdf
-typst compile --root . cv/Shibo_Liu_CV_zh.typ src/wasmJsMain/resources/Shibo_Liu_CV_zh.pdf
+# Compile bilingual 1-page CV PDFs
+python scripts/cv_inputs.py --write-json public/data/liveStats.json
+typst compile --root . cv/Shibo_Liu_CV.typ public/Shibo_Liu_CV.pdf
+typst compile --root . cv/Shibo_Liu_CV_zh.typ public/Shibo_Liu_CV_zh.pdf
 ```
 
 ## Coding Style & Guardrails
 
-- Consult `rtx` (`expressive-ui` skill) before adopting unfamiliar Material 3 Expressive or Compose Web APIs, and respect documented upstream hazards (avoid `Popup` inside `SubcomposeLayout`, avoid M3 `ListItem` inside `LookaheadScope`).
 - Keep UI and CV prose concise, factual, and formal in both Chinese and English; never use middle dots (`·`) in copy.
-- Keep `src/wasmJsMain/resources/CNAME` intact.
+- Keep `public/CNAME` intact.
 
 ## Verification & Deployment
 
-Run `./gradlew wasmJsBrowserDistribution` after code, resource, or font changes and verify desktop and mobile viewport widths. GitHub Actions (`.github/workflows/deploy.yml`) fetches live GitHub stats, compiles both Typst CVs, and deploys `build/dist/wasmJs/productionExecutable` to GitHub Pages.
+Run `bun run check && bun run build` after code, resource, or font changes and verify desktop and mobile viewport widths. GitHub Actions (`.github/workflows/deploy.yml`) fetches live GitHub stats, compiles both Typst CVs, generates WebP previews, builds `dist/`, and deploys to GitHub Pages and Cloudflare Pages.

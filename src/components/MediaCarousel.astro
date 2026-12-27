@@ -1,0 +1,401 @@
+---
+import type { GalleryShot } from '../data/portfolio';
+import { previewSrc } from '../lib/editorial';
+import Icon from './Icon.astro';
+import BiText from './BiText.astro';
+
+interface Props {
+  projectTitle: string;
+  gallery: GalleryShot[];
+  transparentStage?: boolean;
+  carouselId: string;
+}
+
+const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.props;
+---
+
+<div class="carousel-wrap" data-carousel={carouselId} data-total={gallery.length}>
+  <div class="carousel-track" data-carousel-track>
+    {gallery.map((shot, idx) => {
+      const isAnimated = shot.lightEn.includes('/piko/feed');
+      return (
+        <div
+          class:list={['carousel-slide', transparentStage && 'is-transparent-stage', idx === 0 && 'is-current']}
+          data-carousel-slide={idx}
+          data-animated={isAnimated ? 'true' : undefined}
+          data-title={projectTitle}
+          data-caption-en={`${projectTitle} — ${shot.labelEn}`}
+          data-caption-zh={`${projectTitle} — ${shot.labelZh}`}
+        >
+          <img
+            src={previewSrc(shot.lightEn, 1440)}
+            alt={`${projectTitle} — ${shot.labelEn}`}
+            loading={idx === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+            class:list={['carousel-img', transparentStage ? 'fit-contain' : 'fit-cover']}
+            data-adaptive-media
+            data-src-light-en={shot.lightEn}
+            data-src-dark-en={shot.darkEn}
+            data-src-light-zh={shot.lightZh}
+            data-src-dark-zh={shot.darkZh}
+            data-preview-light-en={previewSrc(shot.lightEn, 1440)}
+            data-preview-dark-en={previewSrc(shot.darkEn, 1440)}
+            data-preview-light-zh={previewSrc(shot.lightZh, 1440)}
+            data-preview-dark-zh={previewSrc(shot.darkZh, 1440)}
+            data-label-en={`${projectTitle} — ${shot.labelEn}`}
+            data-label-zh={`${projectTitle} — ${shot.labelZh}`}
+          />
+
+          {isAnimated && (
+            <div class="anim-play-overlay" data-anim-play-overlay>
+              <span class="anim-play-circle" aria-hidden="true">
+                <Icon name="play" size={28} />
+              </span>
+            </div>
+          )}
+
+          {isAnimated && (
+            <div class="anim-controls" data-anim-controls hidden>
+              <button type="button" class="anim-ctrl-btn" data-anim-pause aria-label="Pause">
+                <Icon name="pause" size={16} />
+              </button>
+              <button type="button" class="anim-ctrl-btn" data-anim-fullscreen aria-label="Open fullscreen">
+                <Icon name="open-in-full" size={16} />
+              </button>
+            </div>
+          )}
+
+          <span class="slide-badge t-label-medium-em">
+            <BiText zh={shot.labelZh} en={shot.labelEn} />
+          </span>
+        </div>
+      );
+    })}
+  </div>
+
+  <button type="button" class="carousel-nav carousel-prev" data-carousel-prev aria-label="Previous slide" hidden>
+    <Icon name="arrow-back" size={20} />
+  </button>
+  <button type="button" class="carousel-nav carousel-next" data-carousel-next aria-label="Next slide">
+    <Icon name="arrow-forward" size={20} />
+  </button>
+</div>
+
+<script>
+  function initCarousels() {
+    document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const track = root.querySelector<HTMLElement>('[data-carousel-track]');
+      const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
+      const prevBtn = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
+      if (!track || slides.length === 0) return;
+
+      let currentIndex = 0;
+
+      const stopAnimated = (slide: HTMLElement) => {
+        const img = slide.querySelector<HTMLImageElement>('img[data-adaptive-media]');
+        const playOverlay = slide.querySelector<HTMLElement>('[data-anim-play-overlay]');
+        const controls = slide.querySelector<HTMLElement>('[data-anim-controls]');
+        if (!img || img.dataset.playing !== 'true') return;
+        delete img.dataset.playing;
+        const locale = document.documentElement.dataset.locale === 'zh' ? 'zh' : 'en';
+        const dark = document.documentElement.dataset.theme === 'dark';
+        const previewKey = locale === 'zh'
+          ? (dark ? 'previewDarkZh' : 'previewLightZh')
+          : (dark ? 'previewDarkEn' : 'previewLightEn');
+        img.src = img.dataset[previewKey] || img.src;
+        if (playOverlay) playOverlay.hidden = false;
+        if (controls) controls.hidden = true;
+      };
+
+      const startAnimated = (slide: HTMLElement) => {
+        const img = slide.querySelector<HTMLImageElement>('img[data-adaptive-media]');
+        const playOverlay = slide.querySelector<HTMLElement>('[data-anim-play-overlay]');
+        const controls = slide.querySelector<HTMLElement>('[data-anim-controls]');
+        if (!img) return;
+        img.dataset.playing = 'true';
+        const locale = document.documentElement.dataset.locale === 'zh' ? 'zh' : 'en';
+        const dark = document.documentElement.dataset.theme === 'dark';
+        const key = locale === 'zh'
+          ? (dark ? 'srcDarkZh' : 'srcLightZh')
+          : (dark ? 'srcDarkEn' : 'srcLightEn');
+        img.src = img.dataset[key] || img.src;
+        if (playOverlay) playOverlay.hidden = true;
+        if (controls) controls.hidden = false;
+      };
+
+      const stopAllAnimated = () => slides.forEach(stopAnimated);
+
+      const updateNav = () => {
+        if (prevBtn) prevBtn.hidden = currentIndex <= 0;
+        if (nextBtn) nextBtn.hidden = currentIndex >= slides.length - 1;
+        slides.forEach((s, i) => s.classList.toggle('is-current', i === currentIndex));
+      };
+
+      const scrollToIndex = (idx: number) => {
+        const clamped = Math.max(0, Math.min(slides.length - 1, idx));
+        stopAllAnimated();
+        currentIndex = clamped;
+        const target = slides[clamped];
+        track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+        updateNav();
+      };
+
+      prevBtn?.addEventListener('click', () => scrollToIndex(currentIndex - 1));
+      nextBtn?.addEventListener('click', () => scrollToIndex(currentIndex + 1));
+
+      let scrollTimer: number | undefined;
+      track.addEventListener('scroll', () => {
+        window.clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => {
+          const left = track.scrollLeft;
+          let nearest = 0;
+          let minDist = Infinity;
+          slides.forEach((s, i) => {
+            const d = Math.abs(s.offsetLeft - left);
+            if (d < minDist) {
+              minDist = d;
+              nearest = i;
+            }
+          });
+          if (nearest !== currentIndex) {
+            stopAllAnimated();
+            currentIndex = nearest;
+            updateNav();
+          }
+        }, 60);
+      }, { passive: true });
+
+      const openSlideLightbox = (slide: HTMLElement) => {
+        const img = slide.querySelector<HTMLImageElement>('img[data-adaptive-media]');
+        if (!img) return;
+        const locale = document.documentElement.dataset.locale === 'zh' ? 'zh' : 'en';
+        const dark = document.documentElement.dataset.theme === 'dark';
+        const key = locale === 'zh'
+          ? (dark ? 'srcDarkZh' : 'srcLightZh')
+          : (dark ? 'srcDarkEn' : 'srcLightEn');
+        const src = img.dataset[key] || img.src;
+        const caption = locale === 'zh' ? slide.dataset.captionZh : slide.dataset.captionEn;
+        window.dispatchEvent(new CustomEvent('portfolio:open-lightbox', { detail: { kind: 'image', src, caption } }));
+      };
+
+      slides.forEach((slide, idx) => {
+        const pauseBtn = slide.querySelector<HTMLButtonElement>('[data-anim-pause]');
+        const fsBtn = slide.querySelector<HTMLButtonElement>('[data-anim-fullscreen]');
+
+        pauseBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          stopAnimated(slide);
+        });
+        fsBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openSlideLightbox(slide);
+        });
+
+        slide.addEventListener('click', () => {
+          if (idx !== currentIndex && window.innerWidth >= 600) {
+            scrollToIndex(idx);
+            return;
+          }
+          if (slide.dataset.animated === 'true') {
+            const img = slide.querySelector<HTMLImageElement>('img[data-adaptive-media]');
+            if (img?.dataset.playing === 'true') {
+              stopAnimated(slide);
+            } else {
+              startAnimated(slide);
+            }
+          } else {
+            openSlideLightbox(slide);
+          }
+        });
+      });
+
+      updateNav();
+    });
+  }
+
+  initCarousels();
+</script>
+
+<style>
+  .carousel-wrap {
+    position: relative;
+    width: 100%;
+    height: 188px;
+  }
+
+  @media (min-width: 600px) {
+    .carousel-wrap {
+      height: 316px;
+    }
+  }
+
+  @media (min-width: 840px) {
+    .carousel-wrap {
+      height: 404px;
+    }
+  }
+
+  .carousel-track {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 600px) {
+    .carousel-track {
+      gap: 12px;
+    }
+  }
+
+  .carousel-slide {
+    position: relative;
+    flex: 0 0 100%;
+    height: 100%;
+    border-radius: var(--radius-lg-inc);
+    overflow: hidden;
+    scroll-snap-align: start;
+    cursor: pointer;
+    background: var(--md-surface-container-highest);
+  }
+  .carousel-slide.is-transparent-stage {
+    background: transparent;
+  }
+
+  @media (min-width: 600px) {
+    .carousel-slide {
+      flex: 0 0 min(500px, 84%);
+    }
+  }
+
+  @media (min-width: 840px) {
+    .carousel-slide {
+      flex: 0 0 min(640px, 78%);
+    }
+  }
+
+  .carousel-img {
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .fit-cover {
+    object-fit: cover;
+  }
+  .fit-contain {
+    object-fit: contain;
+  }
+
+  .anim-play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .anim-play-overlay[hidden] {
+    display: none;
+  }
+  .anim-play-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: var(--radius-pill);
+    background: rgba(0, 0, 0, 0.64);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    transition: transform 150ms var(--ease-expressive);
+  }
+  .carousel-slide:hover .anim-play-circle {
+    transform: scale(1.06);
+  }
+
+  .anim-controls {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 8px;
+    z-index: 2;
+  }
+  .anim-controls[hidden] {
+    display: none;
+  }
+  .anim-ctrl-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-pill);
+    background: rgba(0, 0, 0, 0.62);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .anim-ctrl-btn:hover {
+    background: rgba(0, 0, 0, 0.78);
+  }
+
+  .slide-badge {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--md-surface-container-low) 92%, transparent);
+    color: var(--md-on-surface);
+    pointer-events: none;
+  }
+
+  @media (min-width: 840px) {
+    .slide-badge {
+      padding: 7px 14px;
+    }
+  }
+
+  .carousel-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--md-primary) 92%, transparent);
+    color: var(--md-on-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition: transform 140ms var(--ease-expressive), filter 140ms var(--ease-expressive);
+    z-index: 3;
+  }
+  .carousel-nav[hidden] {
+    display: none;
+  }
+  .carousel-nav:hover {
+    filter: brightness(1.08);
+  }
+  .carousel-nav:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+  .carousel-prev {
+    left: 12px;
+  }
+  .carousel-next {
+    right: 12px;
+  }
+</style>

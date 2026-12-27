@@ -1,0 +1,23 @@
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/media/*
+  Cache-Control: public, max-age=604800
+
+/tongxing/*
+  Cache-Control: public, max-age=604800
+
+/anvil/*
+  Cache-Control: public, max-age=604800
+
+/data/*
+  Cache-Control: public, max-age=3600
+
+/*.pdf
+  Cache-Control: public, max-age=86400
+
+/*.html
+  Cache-Control: public, max-age=300, must-revalidate

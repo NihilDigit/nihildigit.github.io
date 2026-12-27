@@ -1,0 +1,20 @@
+---
+import { formatEditorialHtml } from '../lib/editorial';
+
+interface Props {
+  zh: string;
+  en: string;
+  tag?: 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'div' | 'figcaption';
+  class?: string;
+}
+
+const { zh, en, tag = 'span', class: className } = Astro.props;
+const Tag = tag;
+const zhHtml = formatEditorialHtml(zh);
+const enHtml = formatEditorialHtml(en);
+---
+
+<Tag class={className}>
+  <span data-lang="zh" set:html={zhHtml} />
+  <span data-lang="en" set:html={enHtml} />
+</Tag>

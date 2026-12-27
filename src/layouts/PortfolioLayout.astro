@@ -1,0 +1,750 @@
+---
+import '../styles/theme.css';
+import Icon from '../components/Icon.astro';
+import BiText from '../components/BiText.astro';
+
+export type RouteId = 'home' | 'tongxing' | 'anvil' | 'about';
+
+interface Props {
+  route: RouteId;
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+}
+
+const {
+  route,
+  title = 'NihilDigit',
+  description = 'Portfolio of NihilDigit (Shibo Liu), Class of 2027 undergraduate building cross-platform Kotlin Multiplatform apps (Piko, Bilby), contributing to open-ani / animeko, and deploying mobile NPU vision and voice systems (TongXing, ANVIL).',
+  canonicalPath = '/',
+  ogImage = 'https://nihildigit.dev/anvil/figures/qualitative.jpg',
+} = Astro.props;
+
+const canonicalUrl = `https://nihildigit.dev${canonicalPath}`;
+const subDir = route === 'home' ? null : route;
+const isResearchRoute = route === 'tongxing' || route === 'anvil';
+const isFullBleedAbout = route === 'about';
+---
+
+<!doctype html>
+<html lang="en" data-locale="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="NihilDigit (Shibo Liu)" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NihilDigit" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" href="/favicon-192x192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: 'NihilDigit',
+      alternateName: 'Shibo Liu',
+      url: 'https://nihildigit.dev/',
+      email: 'mailto:hi@nihildigit.dev',
+      sameAs: [
+        'https://github.com/NihilDigit',
+        'https://t.me/NihilDigit',
+        'https://arxiv.org/a/liu_s_14.html',
+      ],
+      alumniOf: {
+        '@type': 'CollegeOrUniversity',
+        name: 'North China University of Science and Technology',
+      },
+      knowsAbout: [
+        'Kotlin Multiplatform',
+        'Compose Multiplatform',
+        'Mobile NPU Inference',
+        'Video Frame Interpolation',
+        'On-Device AI',
+      ],
+    })} />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var savedTheme = localStorage.getItem('portfolio_theme');
+          var dark = savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.dataset.theme = dark ? 'dark' : 'light';
+        } catch (e) {}
+        try {
+          var savedLocale = localStorage.getItem('portfolio_locale');
+          var zh = savedLocale === 'zh' || (!savedLocale && ((navigator.language || '').toLowerCase().startsWith('zh')));
+          root.dataset.locale = zh ? 'zh' : 'en';
+          root.lang = zh ? 'zh-CN' : 'en';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body data-route={route}>
+    <div class="shell">
+      <!-- Desktop left navigation rail (>= 980px) -->
+      <aside class="desktop-rail" aria-label="Primary navigation">
+        <div class="rail-top">
+          <a href="/" class="brand-mark mono t-label-large-em" data-home-top={route === 'home' ? 'true' : undefined}>
+            <span class="brand-tilde">~/</span>{subDir ? (
+              <>
+                <span class="brand-muted">N/</span>
+                <span class="brand-current">{subDir}</span>
+              </>
+            ) : (
+              <span class="brand-current">NihilDigit</span>
+            )}
+          </a>
+
+          <nav class="rail-nav">
+            <a href="/#piko" class:list={['rail-item', route === 'home' && 'is-active']} data-rail-anchor="piko">
+              <Icon name="piko" size={18} />
+              <span class="rail-label">Piko</span>
+            </a>
+            <a href="/#bilby" class="rail-item" data-rail-anchor="bilby">
+              <Icon name="bilby" size={18} />
+              <span class="rail-label">Bilby</span>
+            </a>
+            <a href="/#open-source" class="rail-item" data-rail-anchor="open-source">
+              <Icon name="animeko" size={18} />
+              <span class="rail-label">Animeko</span>
+            </a>
+            <a href="/#research" class:list={['rail-item', isResearchRoute && 'is-active']} data-rail-anchor="research">
+              <span class="rail-icon-outlined"><Icon name="science-outlined" size={18} /></span>
+              <span class="rail-icon-filled"><Icon name="science-filled" size={18} /></span>
+              <BiText zh="研究与竞赛" en="Research & Awards" class="rail-label" />
+            </a>
+            <div class="rail-spacer"></div>
+            <a href="/about" class:list={['rail-item', route === 'about' && 'is-active']}>
+              <span class="rail-icon-outlined"><Icon name="about-outlined" size={18} /></span>
+              <span class="rail-icon-filled"><Icon name="about-filled" size={18} /></span>
+              <BiText zh="关于我" en="About" class="rail-label" />
+            </a>
+          </nav>
+        </div>
+
+        <div class="rail-bottom">
+          <div class="rail-controls">
+            <button type="button" class="rail-ctrl-btn t-label-medium-em" data-toggle-locale aria-label="Switch language">
+              <span data-lang="zh">EN</span>
+              <span data-lang="en">中文</span>
+            </button>
+            <span class="rail-ctrl-divider" aria-hidden="true"></span>
+            <button type="button" class="rail-ctrl-btn" data-toggle-theme aria-label="Toggle color theme">
+              <span class="icon-when-dark"><Icon name="light-mode" size={16} /></span>
+              <span class="icon-when-light"><Icon name="dark-mode" size={16} /></span>
+            </button>
+          </div>
+
+          <a
+            href="https://github.com/NihilDigit/nihildigit.github.io"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="built-with mono t-label-small"
+          >
+            <span>Built with</span>
+            <svg width="13" height="13" viewBox="0 0 128 128" aria-label="Astro">
+              <defs>
+                <linearGradient id="astro-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#D83333" />
+                  <stop offset="100%" stop-color="#F041FF" />
+                </linearGradient>
+              </defs>
+              <path fill="currentColor" d="M81.5 9.9c1.3 1.6 2 3.8 3.5 8.1l22.4 66.2c-8.2-4.2-17.2-7.1-26.6-8.4L65.7 26c-.5-1.5-1.9-2.5-3.4-2.5-1.6 0-3 1-3.5 2.5L43.8 75.7c-9.4 1.3-18.4 4.2-26.6 8.4L39.7 18c1.4-4.3 2.2-6.5 3.5-8.1 1.1-1.4 2.6-2.5 4.3-3.2 1.9-.7 4.2-.7 8.7-.7h12.3c4.5 0 6.8 0 8.7.7 1.7.7 3.2 1.8 4.3 3.2Z" />
+              <path fill="url(#astro-grad)" d="M82.4 89.2c-4.5 3.8-13.5 6.4-23.9 6.4-12.7 0-23.3-3.9-26.1-9.2-1 3-1.2 6.5-.2 9.4 0 0 1.4 23.1 24.4 23.1 0-7.7 4.9-10.3 10.6-10.3 6.8 0 11.4 4.6 11.4 10.3 0 1.1-.1 2.2-.3 3.2 11.9-5.7 15.6-16.8 15.6-24.1 0-3.2-.6-6.2-1.8-8.9-3.1.2-6.5.2-9.7.1Z" />
+            </svg>
+            <span>&amp;</span>
+            <img src="/icons/ic_gemini.png" alt="Google Gemini" width="14" height="14" />
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main content island (desktop framed card / mobile full viewport) -->
+      <main class:list={['island', isFullBleedAbout && 'island-fullbleed']} id="main-scroll">
+        <!-- Mobile top bar (< 980px) -->
+        <header class:list={['mobile-topbar', isFullBleedAbout && 'mobile-topbar-padded']}>
+          {route === 'home' ? (
+            <a href="/" class="brand-mark mono t-label-large-em">
+              <span class="brand-tilde">~/</span><span class="brand-current">NihilDigit</span>
+            </a>
+          ) : (
+            <a href="/" class="mobile-back t-label-large-em">
+              <Icon name="arrow-back" size={18} />
+              <BiText zh="返回首页" en="Work" />
+            </a>
+          )}
+
+          <div class="mobile-actions">
+            <a href={route === 'about' ? '/' : '/about'} class="mobile-text-btn t-label-large">
+              {route === 'about' ? (
+                <BiText zh="作品" en="Work" />
+              ) : (
+                <BiText zh="关于" en="About" />
+              )}
+            </a>
+            <button type="button" class="mobile-text-btn t-label-large-em" data-toggle-locale aria-label="Switch language">
+              <span data-lang="zh">EN</span>
+              <span data-lang="en">中文</span>
+            </button>
+            <button type="button" class="m3-icon-btn" data-toggle-theme aria-label="Toggle color theme">
+              <span class="icon-when-dark"><Icon name="light-mode" size={20} /></span>
+              <span class="icon-when-light"><Icon name="dark-mode" size={20} /></span>
+            </button>
+          </div>
+        </header>
+
+        <div class:list={['island-inner', isFullBleedAbout && 'island-inner-fullbleed', route === 'home' && 'island-inner-home']}>
+          <slot />
+        </div>
+      </main>
+    </div>
+
+    <!-- Global Lightbox Dialog -->
+    <dialog id="portfolio-lightbox" class="lightbox" aria-label="Media preview">
+      <div class="lightbox-backdrop" data-lightbox-close></div>
+      <div class="lightbox-content">
+        <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close">
+          <Icon name="close" size={22} />
+        </button>
+        <img id="lightbox-img" alt="" hidden />
+        <video id="lightbox-video" controls playsinline hidden></video>
+        <p id="lightbox-caption" class="lightbox-caption t-label-medium"></p>
+      </div>
+    </dialog>
+
+    <script>
+      function syncMediaVariants() {
+        const locale = document.documentElement.dataset.locale === 'zh' ? 'zh' : 'en';
+        const dark = document.documentElement.dataset.theme === 'dark';
+        const key = locale === 'zh'
+          ? (dark ? 'srcDarkZh' : 'srcLightZh')
+          : (dark ? 'srcDarkEn' : 'srcLightEn');
+        const previewKey = locale === 'zh'
+          ? (dark ? 'previewDarkZh' : 'previewLightZh')
+          : (dark ? 'previewDarkEn' : 'previewLightEn');
+
+        document.querySelectorAll<HTMLImageElement>('img[data-adaptive-media]').forEach((img) => {
+          const isPlaying = img.dataset.playing === 'true';
+          const nextSrc = isPlaying
+            ? (img.dataset[key] || img.dataset.srcLightEn || '')
+            : (img.dataset[previewKey] || img.dataset[key] || '');
+          if (nextSrc && img.getAttribute('src') !== nextSrc) {
+            img.src = nextSrc;
+          }
+          const label = locale === 'zh' ? img.dataset.labelZh : img.dataset.labelEn;
+          if (label) img.alt = label;
+        });
+      }
+
+      function initShell() {
+        syncMediaVariants();
+
+        // Locale toggle
+        document.querySelectorAll('[data-toggle-locale]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const next = document.documentElement.dataset.locale === 'zh' ? 'en' : 'zh';
+            document.documentElement.dataset.locale = next;
+            document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
+            try { localStorage.setItem('portfolio_locale', next); } catch {}
+            syncMediaVariants();
+            window.dispatchEvent(new CustomEvent('portfolio:locale-change', { detail: { locale: next } }));
+          });
+        });
+
+        // Theme toggle
+        document.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.dataset.theme = next;
+            try { localStorage.setItem('portfolio_theme', next); } catch {}
+            syncMediaVariants();
+            window.dispatchEvent(new CustomEvent('portfolio:theme-change', { detail: { theme: next } }));
+          });
+        });
+
+        // Home brand scroll-to-top
+        document.querySelectorAll('[data-home-top="true"]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            e.preventDefault();
+            const scroller = document.getElementById('main-scroll');
+            if (window.innerWidth >= 980 && scroller) {
+              scroller.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          });
+        });
+
+        // Copy email buttons
+        document.querySelectorAll<HTMLElement>('[data-copy-email]').forEach((btn) => {
+          let timer: number | undefined;
+          btn.addEventListener('click', async () => {
+            const email = btn.dataset.copyEmail || 'hi@nihildigit.dev';
+            try {
+              await navigator.clipboard.writeText(email);
+            } catch {
+              const ta = document.createElement('textarea');
+              ta.value = email;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+            }
+            document.querySelectorAll<HTMLElement>('[data-copy-email]').forEach((b) => {
+              b.dataset.copied = 'true';
+            });
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => {
+              document.querySelectorAll<HTMLElement>('[data-copy-email]').forEach((b) => {
+                delete b.dataset.copied;
+              });
+            }, 1800);
+          });
+        });
+
+        // Desktop Rail scroll spy on homepage
+        if (document.body.dataset.route === 'home') {
+          const scroller = document.getElementById('main-scroll');
+          const anchors = ['piko', 'bilby', 'open-source', 'research'];
+          const railLinks = new Map<string, HTMLElement>();
+          anchors.forEach((id) => {
+            const link = document.querySelector<HTMLElement>(`[data-rail-anchor="${id}"]`);
+            if (link) railLinks.set(id, link);
+          });
+
+          const updateActive = () => {
+            if (!scroller || window.innerWidth < 980) return;
+            const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+            let active = 'piko';
+            if (maxScroll > 0 && scroller.scrollTop >= maxScroll - 48) {
+              active = 'research';
+            } else {
+              const y = scroller.scrollTop + 220;
+              for (const id of anchors) {
+                const sec = document.getElementById(id);
+                if (sec && sec.offsetTop <= y) {
+                  active = id;
+                }
+              }
+            }
+            railLinks.forEach((link, id) => {
+              link.classList.toggle('is-active', id === active);
+            });
+          };
+
+          scroller?.addEventListener('scroll', updateActive, { passive: true });
+          window.addEventListener('resize', updateActive, { passive: true });
+          updateActive();
+        }
+
+        // Global Lightbox
+        const dialog = document.getElementById('portfolio-lightbox') as HTMLDialogElement | null;
+        const lbImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+        const lbVideo = document.getElementById('lightbox-video') as HTMLVideoElement | null;
+        const lbCaption = document.getElementById('lightbox-caption');
+
+        const closeLightbox = () => {
+          if (!dialog || !dialog.open) return;
+          if (lbVideo) {
+            lbVideo.pause();
+            lbVideo.removeAttribute('src');
+            lbVideo.hidden = true;
+          }
+          if (lbImg) {
+            lbImg.removeAttribute('src');
+            lbImg.hidden = true;
+          }
+          dialog.close();
+        };
+
+        document.querySelectorAll('[data-lightbox-close]').forEach((el) => {
+          el.addEventListener('click', closeLightbox);
+        });
+        dialog?.addEventListener('cancel', (e) => {
+          e.preventDefault();
+          closeLightbox();
+        });
+
+        window.addEventListener('portfolio:open-lightbox', (ev: Event) => {
+          const detail = (ev as CustomEvent<{ kind: 'image' | 'video'; src: string; caption?: string }>).detail;
+          if (!dialog || !detail?.src) return;
+          if (detail.kind === 'video' && lbVideo && lbImg) {
+            lbImg.hidden = true;
+            lbVideo.hidden = false;
+            lbVideo.src = detail.src;
+            lbVideo.play().catch(() => {});
+          } else if (lbImg && lbVideo) {
+            lbVideo.pause();
+            lbVideo.hidden = true;
+            lbImg.hidden = false;
+            lbImg.src = detail.src;
+            lbImg.alt = detail.caption || '';
+          }
+          if (lbCaption) {
+            lbCaption.textContent = detail.caption || '';
+            lbCaption.hidden = !detail.caption;
+          }
+          if (!dialog.open) dialog.showModal();
+        });
+
+        // Delegate click on [data-lightbox-image]
+        document.addEventListener('click', (e) => {
+          const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-lightbox-image]');
+          if (!target) return;
+          const img = target.querySelector('img') || (target.tagName === 'IMG' ? (target as HTMLImageElement) : null);
+          const locale = document.documentElement.dataset.locale === 'zh' ? 'zh' : 'en';
+          const dark = document.documentElement.dataset.theme === 'dark';
+          let src = target.dataset.lightboxImage || '';
+          if (img && img.dataset.adaptiveMedia !== undefined) {
+            const key = locale === 'zh'
+              ? (dark ? 'srcDarkZh' : 'srcLightZh')
+              : (dark ? 'srcDarkEn' : 'srcLightEn');
+            src = img.dataset[key] || img.src;
+          }
+          const caption =
+            (locale === 'zh' ? target.dataset.captionZh : target.dataset.captionEn) ||
+            target.dataset.caption ||
+            img?.alt ||
+            '';
+          if (src) {
+            window.dispatchEvent(new CustomEvent('portfolio:open-lightbox', { detail: { kind: 'image', src, caption } }));
+          }
+        });
+      }
+
+      initShell();
+    </script>
+
+    <style>
+      .shell {
+        min-height: 100dvh;
+        background: var(--md-surface);
+        color: var(--md-on-surface);
+      }
+
+      .desktop-rail {
+        display: none;
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 12px;
+        border-radius: var(--radius-pill);
+        transition: background-color 140ms var(--ease-expressive);
+      }
+      .brand-mark:hover {
+        background: color-mix(in srgb, var(--md-on-surface) 6%, transparent);
+      }
+      .brand-tilde {
+        color: var(--md-primary);
+      }
+      .brand-muted {
+        color: var(--md-on-surface-variant);
+      }
+      .brand-current {
+        color: var(--md-on-surface);
+      }
+
+      .icon-when-dark { display: none; }
+      .icon-when-light { display: inline-flex; }
+      :global(html[data-theme="dark"]) .icon-when-dark { display: inline-flex; }
+      :global(html[data-theme="dark"]) .icon-when-light { display: none; }
+
+      /* Mobile layout (< 980px) */
+      .island {
+        width: 100%;
+        min-height: 100dvh;
+      }
+
+      .mobile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px;
+        max-width: 940px;
+        margin: 16px auto 16px;
+        padding: 0 16px;
+      }
+      .mobile-topbar-padded {
+        margin-bottom: 8px;
+      }
+      .mobile-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px;
+        border-radius: var(--radius-pill);
+        color: var(--md-on-surface);
+      }
+      .mobile-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .mobile-text-btn {
+        display: inline-flex;
+        align-items: center;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: var(--radius-pill);
+        color: var(--md-on-surface-variant);
+      }
+      .mobile-text-btn:hover {
+        background: color-mix(in srgb, var(--md-on-surface) 6%, transparent);
+      }
+
+      .island-inner {
+        max-width: 940px;
+        margin: 0 auto;
+        padding: 0 16px 56px;
+      }
+      .island-inner-fullbleed {
+        max-width: none;
+        padding: 0;
+      }
+
+      @media (min-width: 600px) and (max-width: 979px) {
+        .mobile-topbar {
+          padding: 0 24px;
+        }
+        .island-inner {
+          padding: 0 24px 56px;
+        }
+        .island-inner-fullbleed {
+          padding: 0;
+        }
+      }
+
+      /* Desktop single-canvas island (>= 980px) */
+      @media (min-width: 980px) {
+        .shell {
+          display: flex;
+          height: 100dvh;
+          overflow: hidden;
+        }
+
+        .desktop-rail {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          width: 212px;
+          flex-shrink: 0;
+          height: 100%;
+          padding: 28px 12px 24px 20px;
+        }
+
+        .rail-top {
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+        }
+
+        .rail-nav {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .rail-spacer {
+          height: 8px;
+        }
+
+        .rail-item {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          width: 100%;
+          height: 44px;
+          padding: 0 14px;
+          border-radius: var(--radius-pill);
+          color: var(--md-on-surface-variant);
+          font-size: 14px;
+          line-height: 20px;
+          font-weight: 500;
+          transition: background-color 140ms var(--ease-expressive), color 140ms var(--ease-expressive);
+        }
+        .rail-item:hover {
+          background: color-mix(in srgb, var(--md-on-surface) 6%, transparent);
+          color: var(--md-on-surface);
+        }
+        .rail-item.is-active {
+          background: var(--md-secondary-container);
+          color: var(--md-on-secondary-container);
+          font-weight: 600;
+        }
+
+        .rail-icon-filled { display: none; }
+        .rail-item.is-active .rail-icon-outlined { display: none; }
+        .rail-item.is-active .rail-icon-filled { display: inline-flex; }
+
+        .rail-bottom {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .rail-controls {
+          display: flex;
+          align-items: center;
+          width: 100%;
+          height: 32px;
+          border-radius: var(--radius-pill);
+          border: 1px solid color-mix(in srgb, var(--md-outline-variant) 70%, transparent);
+          overflow: hidden;
+        }
+        .rail-ctrl-btn {
+          flex: 1;
+          height: 100%;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--md-on-surface-variant);
+          transition: background-color 140ms var(--ease-expressive);
+        }
+        .rail-ctrl-btn:hover {
+          background: color-mix(in srgb, var(--md-on-surface) 6%, transparent);
+        }
+        .rail-ctrl-divider {
+          width: 1px;
+          height: 14px;
+          background: color-mix(in srgb, var(--md-outline-variant) 65%, transparent);
+        }
+
+        .built-with {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 4px 6px;
+          border-radius: var(--radius-pill);
+          color: color-mix(in srgb, var(--md-on-surface-variant) 78%, transparent);
+          white-space: nowrap;
+        }
+        .built-with:hover {
+          color: var(--md-on-surface);
+        }
+
+        .mobile-topbar {
+          display: none;
+        }
+
+        .island {
+          flex: 1;
+          min-width: 0;
+          height: calc(100dvh - 28px);
+          min-height: 0;
+          margin: 14px 14px 14px 0;
+          border-radius: var(--radius-xl);
+          background: var(--md-surface-container-lowest);
+          overflow-y: auto;
+          overflow-x: hidden;
+          scroll-behavior: smooth;
+        }
+
+        :global(html[data-theme="dark"]) .island {
+          background: var(--md-surface-container-low);
+        }
+
+        .island-inner {
+          max-width: 940px;
+          margin: 0 auto;
+          padding: 28px 32px 48px;
+        }
+        .island-inner-home {
+          padding-bottom: 72px;
+        }
+        .island-inner-fullbleed {
+          max-width: none;
+          height: 100%;
+          min-height: 100%;
+          padding: 0;
+          display: flex;
+          flex-direction: column;
+        }
+        @media (min-height: 620px) {
+          .island.island-fullbleed {
+            overflow: hidden;
+          }
+        }
+      }
+
+      /* Global Lightbox */
+      .lightbox {
+        padding: 0;
+        border: none;
+        background: transparent;
+        max-width: 100vw;
+        max-height: 100dvh;
+        width: 100vw;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .lightbox::backdrop {
+        background: rgba(8, 10, 14, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      .lightbox-backdrop {
+        position: fixed;
+        inset: 0;
+      }
+      .lightbox-content {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 24px 32px;
+        pointer-events: none;
+      }
+      .lightbox-content > * {
+        pointer-events: auto;
+      }
+      .lightbox-close {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .lightbox-close:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+      #lightbox-img,
+      #lightbox-video {
+        max-width: min(92vw, 1400px);
+        max-height: 82dvh;
+        border-radius: 12px;
+        object-fit: contain;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      }
+      .lightbox-caption {
+        margin: 14px 0 0;
+        color: rgba(255, 255, 255, 0.86);
+        text-align: center;
+      }
+    </style>
+  </body>
+</html>

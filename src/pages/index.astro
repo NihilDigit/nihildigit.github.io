@@ -1,0 +1,840 @@
+---
+import PortfolioLayout from '../layouts/PortfolioLayout.astro';
+import Icon from '../components/Icon.astro';
+import BiText from '../components/BiText.astro';
+import MediaCarousel from '../components/MediaCarousel.astro';
+import { PortfolioContent, loadBuildStats, formatExactCount } from '../data/portfolio';
+import { previewSrc } from '../lib/editorial';
+
+const stats = loadBuildStats();
+const prsByTime = [...stats.openAniPrs].sort((a, b) => b.sortTime - a.sortTime);
+---
+
+<PortfolioLayout route="home" title="NihilDigit" canonicalPath="/">
+  <!-- Hero Info Bar -->
+  <section class="hero-bar">
+    <div class="hero-status">
+      <span class="hero-info-icon"><Icon name="info" size={17} /></span>
+      <BiText
+        tag="p"
+        class="hero-status-text t-body-medium"
+        zh="我是 2027 届本科生，正在寻找实习与全职工作，地点不限。"
+        en="I am a Class of 2027 undergraduate, looking for internships and full-time roles anywhere."
+      />
+    </div>
+
+    <div class="hero-actions">
+      <button type="button" class="email-pill" data-copy-email={PortfolioContent.PRIMARY_EMAIL}>
+        <span class="email-icon"><Icon name="mail" size={14} /></span>
+        <span class="email-text-wrap">
+          <span class="email-addr mono t-label-medium">{PortfolioContent.PRIMARY_EMAIL}</span>
+          <span class="email-copied t-label-medium-em">
+            <BiText zh="已复制邮箱" en="Email copied" />
+          </span>
+        </span>
+        <span class="email-copy-icon"><Icon name="copy" size={13} /></span>
+        <span class="email-check-icon"><Icon name="check" size={13} /></span>
+      </button>
+
+      <a href="/Shibo_Liu_CV_zh.pdf" target="_blank" rel="noopener noreferrer" class="cv-btn t-label-medium-em" data-lang="zh">
+        <span>简历 PDF</span>
+        <Icon name="arrow-outward" size={14} />
+      </a>
+      <a href="/Shibo_Liu_CV.pdf" target="_blank" rel="noopener noreferrer" class="cv-btn t-label-medium-em" data-lang="en">
+        <span>Resume PDF</span>
+        <Icon name="arrow-outward" size={14} />
+      </a>
+    </div>
+  </section>
+
+  <!-- 1. Piko -->
+  <section id="piko" class="showcase-card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <h2 class="t-headline-medium-em card-title">Piko</h2>
+        <a href="https://github.com/NihilDigit/piko/forks" target="_blank" rel="noopener noreferrer" class="metric-chip t-label-large tabular">
+          <span class="ic-primary"><Icon name="git-fork" size={15} /></span>
+          <BiText zh={`${formatExactCount(stats.pikoForks)} Fork`} en={`${formatExactCount(stats.pikoForks)} ${stats.pikoForks === 1 ? 'fork' : 'forks'}`} />
+        </a>
+        <a href="https://github.com/NihilDigit/piko/issues?q=is%3Aissue+is%3Aclosed+reason%3Acompleted" target="_blank" rel="noopener noreferrer" class="metric-chip t-label-large tabular">
+          <span class="ic-purple"><Icon name="issue-closed" size={15} /></span>
+          <BiText zh={`已解决 ${formatExactCount(stats.pikoClosedIssues)} Issue`} en={`${formatExactCount(stats.pikoClosedIssues)} resolved issues`} />
+        </a>
+        {stats.pikoExternalPrs > 0 && (
+          <a href="https://github.com/NihilDigit/piko/pulls?q=is%3Apr+is%3Amerged+-author%3ANihilDigit" target="_blank" rel="noopener noreferrer" class="metric-chip t-label-large tabular">
+            <span class="ic-purple"><Icon name="git-merge" size={15} /></span>
+            <BiText zh={`${formatExactCount(stats.pikoExternalPrs)} 外部 PR`} en={`${formatExactCount(stats.pikoExternalPrs)} external PRs`} />
+          </a>
+        )}
+        <a href="https://github.com/NihilDigit/piko/releases" target="_blank" rel="noopener noreferrer" class="metric-chip t-label-large tabular">
+          <span class="ic-tertiary"><Icon name="download" size={15} /></span>
+          <BiText zh={`${formatExactCount(stats.pikoDownloads)} 下载`} en={`${formatExactCount(stats.pikoDownloads)} downloads`} />
+        </a>
+      </div>
+
+      <a href="https://github.com/NihilDigit/piko" target="_blank" rel="noopener noreferrer" class="gh-star-btn t-label-large">
+        <Icon name="github" size={16} />
+        <span>GitHub</span>
+        <span class="gh-star-sep"></span>
+        <span class="ic-gold"><Icon name="star" size={14} /></span>
+        <span class="t-label-large-em tabular">{formatExactCount(stats.pikoStars)}</span>
+      </a>
+    </div>
+
+    <div class="card-summary">
+      <BiText
+        tag="p"
+        class="t-body-large"
+        zh="全平台开源 PikPak 客户端。不同于传统云盘的目录列表，面向影音场景设计了瀑布流与信息流预览视图，并针对桌面与移动设备提供贴合原生习惯的交互及媒体工具。"
+        en="Open-source PikPak client across desktop and mobile. Moving beyond a conventional folder list, it designs waterfall and live-preview feed views for media-heavy cloud libraries, with input-native interactions and media tooling on every device."
+      />
+      <BiText
+        tag="p"
+        class="t-body-large"
+        zh="同步维护 GitHub Actions 自动构建与应用内增量更新，并通过多语言文档及 Telegram 频道与交流群持续响应用户反馈。"
+        en="Ships with GitHub Actions automated builds, in-app delta updates, multilingual docs, and active user support via a Telegram channel and community group."
+      />
+    </div>
+
+    <MediaCarousel projectTitle="Piko" gallery={PortfolioContent.pikoGallery} carouselId="piko" />
+  </section>
+
+  <!-- 2. Bilby -->
+  <section id="bilby" class="showcase-card section-gap">
+    <div class="card-header">
+      <div class="card-title-group">
+        <h2 class="t-headline-medium-em card-title">Bilby</h2>
+        <a href="https://github.com/NihilDigit/Bilby/forks" target="_blank" rel="noopener noreferrer" class="metric-chip t-label-large tabular">
+          <span class="ic-primary"><Icon name="git-fork" size={15} /></span>
+          <BiText zh={`${formatExactCount(stats.bilbyForks)} Fork`} en={`${formatExactCount(stats.bilbyForks)} ${stats.bilbyForks === 1 ? 'fork' : 'forks'}`} />
+        </a>
+        <a href="https://github.com/NihilDigit/Bilby/issues?q=is%3Aissue+is%3Aclosed+reason%3Acompleted" target="_blank" rel="noopener noreferrer" class="metric-chip t-label-large tabular">
+          <span class="ic-purple"><Icon name="issue-closed" size={15} /></span>
+          <BiText zh={`已解决 ${formatExactCount(stats.bilbyClosedIssues)} Issue`} en={`${formatExactCount(stats.bilbyClosedIssues)} resolved issues`} />
+        </a>
+        {stats.bilbyExternalPrs > 0 && (
+          <a href="https://github.com/NihilDigit/Bilby/pulls?q=is%3Apr+is%3Amerged+-author%3ANihilDigit" target="_blank" rel="noopener noreferrer" class="metric-chip t-label-large tabular">
+            <span class="ic-purple"><Icon name="git-merge" size={15} /></span>
+            <BiText zh={`${formatExactCount(stats.bilbyExternalPrs)} 外部 PR`} en={`${formatExactCount(stats.bilbyExternalPrs)} external PRs`} />
+          </a>
+        )}
+        <a href="https://github.com/NihilDigit/Bilby/releases" target="_blank" rel="noopener noreferrer" class="metric-chip t-label-large tabular">
+          <span class="ic-tertiary"><Icon name="download" size={15} /></span>
+          <BiText zh={`${formatExactCount(stats.bilbyDownloads)} 下载`} en={`${formatExactCount(stats.bilbyDownloads)} downloads`} />
+        </a>
+      </div>
+
+      <a href="https://github.com/NihilDigit/Bilby" target="_blank" rel="noopener noreferrer" class="gh-star-btn t-label-large">
+        <Icon name="github" size={16} />
+        <span>GitHub</span>
+        <span class="gh-star-sep"></span>
+        <span class="ic-gold"><Icon name="star" size={14} /></span>
+        <span class="t-label-large-em tabular">{formatExactCount(stats.bilbyStars)}</span>
+      </a>
+    </div>
+
+    <div class="card-summary">
+      <BiText
+        tag="p"
+        class="t-body-large"
+        zh="跨端哔哩哔哩客户端。去掉算法推荐与热搜，用按时间序展开的主动订阅流承载日常观看，把注意力留给真正关注的创作者。"
+        en="Cross-platform Bilibili client. Removes algorithmic feeds and trending tabs in favor of a chronological subscription feed, keeping attention on chosen creators."
+      />
+      <BiText
+        tag="p"
+        class="t-body-large"
+        zh="需要探索新内容时，按需触发的多步检索 Agent 可并发查阅视频、UP 主、合集与热评，在宽屏下与常规搜索并排对照，实时展示检索过程并附带可点击的出处角标。"
+        en="For active discovery, an on-demand multi-step search Agent queries videos, creators, collections, and top comments concurrently, running side-by-side with standard search on wide screens with live step progress and clickable citations."
+      />
+    </div>
+
+    <MediaCarousel projectTitle="Bilby" gallery={PortfolioContent.bilbyGallery} transparentStage carouselId="bilby" />
+  </section>
+
+  <!-- 3. open-ani / animeko -->
+  <section id="open-source" class="showcase-card section-gap-lg">
+    <div class="card-header">
+      <div class="card-title-group">
+        <h2 class="t-headline-medium-em card-title">open-ani / animeko</h2>
+        {prsByTime.length > 0 && (
+          <a href="https://github.com/pulls?q=is%3Apr+org%3Aopen-ani+author%3ANihilDigit+is%3Amerged" target="_blank" rel="noopener noreferrer" class="metric-chip t-label-large tabular">
+            <span class="ic-purple"><Icon name="git-merge" size={15} /></span>
+            <BiText zh={`合入 ${prsByTime.length} PR`} en={`${prsByTime.length} merged PRs`} />
+          </a>
+        )}
+      </div>
+
+      <a href="https://github.com/open-ani/animeko" target="_blank" rel="noopener noreferrer" class="gh-star-btn t-label-large">
+        <Icon name="github" size={16} />
+        <span>GitHub</span>
+        <span class="gh-star-sep"></span>
+        <span class="ic-gold"><Icon name="star" size={14} /></span>
+        <span class="t-label-large-em tabular">{formatExactCount(stats.animekoStars)}</span>
+      </a>
+    </div>
+
+    <div class="card-summary">
+      <BiText
+        tag="p"
+        class="t-body-large"
+        zh="Kotlin Multiplatform 生态中代表性的弹幕追番客户端。作为 open-ani 组织成员合入 44 个 PR，工作主要集中在播放器与桌面平台适配。"
+        en="A flagship anime client in the Kotlin Multiplatform ecosystem. As an open-ani organization member with 44 merged PRs, the work focuses on player engineering and desktop platform support."
+      />
+      <BiText
+        tag="p"
+        class="t-body-large"
+        zh="具体涵盖接入 PikPak 云端下载优化播放体验、基于 PTS 连续性过滤贴片广告、以原生 WSOLA 保持倍速人声自然，并在真机上完成 Windows 触控与 ARM64 版本的适配和发布。"
+        en="Includes PikPak cloud download integration for smoother playback, PTS-continuity stream ad filtering, native WSOLA pitch-preserving playback speed, and hardware-verified Windows touch support and ARM64 builds."
+      />
+    </div>
+
+    <MediaCarousel projectTitle="Animeko" gallery={PortfolioContent.animekoGallery} carouselId="animeko" />
+
+    {prsByTime.length > 0 && (
+      <div class="pr-section" data-pr-section>
+        <div class="pr-header">
+          <BiText tag="h3" class="t-title-small-em pr-heading" zh="合入记录" en="Merged pull requests" />
+          <div class="connected-pills" role="group" aria-label="Sort pull requests">
+            <button type="button" class="conn-pill conn-leading t-label-large" data-pr-sort="diff">
+              <BiText zh="按改动量" en="Largest diff" />
+            </button>
+            <button type="button" class="conn-pill conn-trailing is-checked t-label-large-em" data-pr-sort="time">
+              <BiText zh="按时间" en="Recent" />
+            </button>
+          </div>
+        </div>
+
+        <div class="segmented-list" data-pr-list>
+          {prsByTime.map((item, idx) => {
+            const parts = item.diffstat.split('/');
+            const primaryHref = item.links[0]?.href;
+            return (
+              <div
+                class:list={['segmented-item', idx >= 6 && 'is-collapsed']}
+                data-pr-item
+                data-sort-lines={item.sortLines}
+                data-sort-time={item.sortTime}
+              >
+                <a href={primaryHref} target="_blank" rel="noopener noreferrer" class="segmented-main">
+                  <span class="ic-purple seg-lead"><Icon name="git-merge" size={16} /></span>
+                  <div class="seg-body">
+                    <div class="t-body-medium seg-title">{item.label}</div>
+                    {(item.diffstat || item.date) && (
+                      <div class="seg-meta mono t-label-small tabular">
+                        {parts.length === 2 ? (
+                          <span class="diffstat">
+                            <span class="diff-add">{parts[0]}</span>
+                            <span class="diff-del">{parts[1]}</span>
+                          </span>
+                        ) : item.diffstat ? (
+                          <span>{item.diffstat}</span>
+                        ) : null}
+                        {item.date && <span class="seg-date">{item.date}</span>}
+                      </div>
+                    )}
+                  </div>
+                </a>
+                <div class="seg-links">
+                  {item.links.map((link) => (
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" class="pr-pill mono t-label-medium tabular">
+                      <span>{link.label}</span>
+                      <Icon name="arrow-outward" size={11} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {prsByTime.length > 6 && (
+          <div class="pr-expand-row">
+            <button type="button" class="pr-expand-btn t-label-large" data-pr-toggle data-total={prsByTime.length}>
+              <span data-pr-more>
+                <BiText zh={`展开全部 ${prsByTime.length} 条 PR`} en={`Show all ${prsByTime.length} PRs`} />
+              </span>
+              <span data-pr-less hidden>
+                <BiText zh="收起" en="Show less" />
+              </span>
+            </button>
+          </div>
+        )}
+      </div>
+    )}
+  </section>
+
+  <!-- 4. Research & Awards -->
+  <section id="research" class="showcase-card section-gap-lg">
+    <BiText tag="h2" class="t-headline-medium-em card-title" zh="研究与竞赛" en="Research & Awards" />
+
+    <div class="case-grid">
+      <a href="/tongxing" class="case-card">
+        <img
+          src={previewSrc('/tongxing/posters/street.jpg', 800)}
+          alt="TongXing"
+          loading="lazy"
+          decoding="async"
+          class="case-poster"
+        />
+        <div class="case-body">
+          <div class="case-head">
+            <BiText tag="h3" class="t-title-large-em case-title" zh="同行（TongXing）" en="TongXing" />
+            <BiText tag="p" class="t-label-medium case-meta" zh="中国大学生计算机设计大赛全国二等奖" en="Chinese Collegiate Computing Competition 2nd Prize" />
+          </div>
+          <BiText
+            tag="p"
+            class="t-title-small-em case-highlight"
+            zh="单部手机 15 Hz 离线避障与端侧 1.7B 语音 Agent"
+            en="15 Hz offline obstacle warning and on-device 1.7B voice Agent"
+          />
+          <BiText
+            tag="p"
+            class="t-body-medium case-summary"
+            zh="无需专用穿戴硬件，在普通手机上离线并行运行视觉避障与本地语音助理；通过面向意图收拢工具暴露面与分层管理上下文，降低 1.7B 小模型的认知负荷，稳定闭环导航、打车与查票任务。"
+            en="Runs real-time obstacle warning and a local voice agent on one standard phone; lowers 1.7B model cognitive load via intent-level tool convergence and layered context reuse to close navigation, ride-hailing, and rail tasks."
+          />
+          <div class="case-footer">
+            <span class="case-cta t-label-large-em">
+              <BiText zh="查看详情" en="Read case study" />
+              <Icon name="arrow-forward" size={16} />
+            </span>
+          </div>
+        </div>
+      </a>
+
+      <a href="/anvil" class="case-card">
+        <img
+          src={previewSrc('/anvil/figures/qualitative.jpg', 800)}
+          alt="ANVIL"
+          loading="lazy"
+          decoding="async"
+          class="case-poster"
+        />
+        <div class="case-body">
+          <div class="case-head">
+            <h3 class="t-title-large-em case-title">ANVIL</h3>
+            <BiText tag="p" class="t-label-medium case-meta" zh="独立一作 arXiv:2603.26835" en="Sole-author arXiv:2603.26835" />
+          </div>
+          <BiText
+            tag="p"
+            class="t-title-small-em case-highlight"
+            zh="复用解码器运动矢量的手机 NPU 1080p60 实时补帧"
+            en="Real-time 1080p60 mobile NPU interpolation via decoder motion vectors"
+          />
+          <BiText
+            tag="p"
+            class="t-body-medium case-summary"
+            zh="避开移动端 NPU 不擅长的光流估计网络，在修改版 mpv-android 与骁龙手机上实现 1080p 实时 30 转 60 帧播放。"
+            en="Bypasses mobile-unfriendly optical flow to achieve live 1080p 30-to-60 fps playback on Snapdragon inside mpv-android."
+          />
+          <div class="case-footer">
+            <span class="case-cta t-label-large-em">
+              <BiText zh="查看详情" en="Read case study" />
+              <Icon name="arrow-forward" size={16} />
+            </span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+</PortfolioLayout>
+
+<script>
+  const prSection = document.querySelector<HTMLElement>('[data-pr-section]');
+  if (prSection) {
+    const list = prSection.querySelector<HTMLElement>('[data-pr-list]');
+    const sortBtns = Array.from(prSection.querySelectorAll<HTMLButtonElement>('[data-pr-sort]'));
+    const toggleBtn = prSection.querySelector<HTMLButtonElement>('[data-pr-toggle]');
+    const moreSpan = toggleBtn?.querySelector<HTMLElement>('[data-pr-more]');
+    const lessSpan = toggleBtn?.querySelector<HTMLElement>('[data-pr-less]');
+    let expanded = false;
+
+    const applyVisibility = () => {
+      if (!list) return;
+      const items = Array.from(list.querySelectorAll<HTMLElement>('[data-pr-item]'));
+      items.forEach((el, idx) => {
+        el.classList.toggle('is-collapsed', !expanded && idx >= 6);
+      });
+    };
+
+    sortBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!list) return;
+        const mode = btn.dataset.prSort;
+        sortBtns.forEach((b) => {
+          const checked = b === btn;
+          b.classList.toggle('is-checked', checked);
+          b.classList.toggle('t-label-large-em', checked);
+          b.classList.toggle('t-label-large', !checked);
+        });
+        const items = Array.from(list.querySelectorAll<HTMLElement>('[data-pr-item]'));
+        items.sort((a, b) => {
+          const av = Number(mode === 'diff' ? a.dataset.sortLines : a.dataset.sortTime) || 0;
+          const bv = Number(mode === 'diff' ? b.dataset.sortLines : b.dataset.sortTime) || 0;
+          return bv - av;
+        });
+        items.forEach((el) => list.appendChild(el));
+        applyVisibility();
+      });
+    });
+
+    toggleBtn?.addEventListener('click', () => {
+      expanded = !expanded;
+      if (moreSpan) moreSpan.hidden = expanded;
+      if (lessSpan) lessSpan.hidden = !expanded;
+      applyVisibility();
+    });
+  }
+</script>
+
+<style>
+  /* Hero Info Bar */
+  .hero-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--md-secondary-container) 48%, transparent);
+    margin-bottom: 28px;
+  }
+
+  @media (min-width: 840px) {
+    .hero-bar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 16px;
+    }
+  }
+
+  .hero-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  @media (min-width: 840px) {
+    .hero-status {
+      align-items: center;
+    }
+  }
+
+  .hero-info-icon {
+    color: var(--md-primary);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  @media (min-width: 840px) {
+    .hero-info-icon {
+      margin-top: 0;
+    }
+  }
+
+  .hero-status-text {
+    margin: 0;
+    color: var(--md-on-secondary-container);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .email-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    background: var(--md-surface-container-lowest);
+    color: var(--md-on-surface);
+    transition: filter 140ms var(--ease-expressive);
+  }
+  .email-pill:hover {
+    filter: brightness(0.97);
+  }
+  :global(html[data-theme="dark"]) .email-pill:hover {
+    filter: brightness(1.15);
+  }
+  .email-icon,
+  .email-copy-icon {
+    color: var(--md-on-surface-variant);
+    display: inline-flex;
+  }
+  .email-check-icon {
+    color: var(--md-primary);
+    display: none;
+  }
+  .email-text-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .email-copied {
+    position: absolute;
+    color: var(--md-primary);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .email-pill[data-copied="true"] .email-addr {
+    opacity: 0;
+  }
+  .email-pill[data-copied="true"] .email-copied {
+    opacity: 1;
+  }
+  .email-pill[data-copied="true"] .email-icon {
+    color: var(--md-primary);
+  }
+  .email-pill[data-copied="true"] .email-copy-icon {
+    display: none;
+  }
+  .email-pill[data-copied="true"] .email-check-icon {
+    display: inline-flex;
+  }
+
+  .cv-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+    transition: filter 140ms var(--ease-expressive);
+  }
+  .cv-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  /* Showcase Cards */
+  .showcase-card {
+    background: var(--card-surface);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-margin-top: 24px;
+  }
+  @media (min-width: 600px) {
+    .showcase-card {
+      padding: 24px;
+    }
+  }
+
+  .section-gap {
+    margin-top: 20px;
+  }
+  .section-gap-lg {
+    margin-top: 36px;
+  }
+
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .card-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 2px;
+  }
+
+  .card-title {
+    margin: 0;
+    padding-right: 6px;
+    color: var(--md-on-surface);
+  }
+
+  .metric-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: var(--radius-pill);
+    color: var(--md-on-surface-variant);
+    transition: background-color 140ms var(--ease-expressive);
+  }
+  .metric-chip:hover {
+    background: color-mix(in srgb, var(--md-on-surface) 6%, transparent);
+  }
+
+  .ic-primary { color: var(--md-primary); display: inline-flex; }
+  .ic-tertiary { color: var(--md-tertiary); display: inline-flex; }
+  .ic-purple { color: #8250df; display: inline-flex; }
+  .ic-gold { color: #c47f00; display: inline-flex; }
+  :global(html[data-theme="dark"]) .ic-purple { color: #a371f7; }
+  :global(html[data-theme="dark"]) .ic-gold { color: #f2be4e; }
+
+  .gh-star-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+    transition: filter 140ms var(--ease-expressive);
+  }
+  .gh-star-btn:hover {
+    filter: brightness(0.95);
+  }
+  :global(html[data-theme="dark"]) .gh-star-btn:hover {
+    filter: brightness(1.14);
+  }
+  .gh-star-sep {
+    width: 4px;
+  }
+
+  .card-summary {
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--md-on-surface-variant);
+  }
+
+  /* Merged PR Segmented List */
+  .pr-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .pr-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pr-heading {
+    margin: 0;
+    color: var(--md-on-surface);
+  }
+
+  .connected-pills {
+    display: inline-flex;
+    gap: 2px;
+  }
+  .conn-pill {
+    height: 36px;
+    padding: 0 16px;
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface-variant);
+    transition: background-color 140ms var(--ease-expressive), border-radius 180ms var(--ease-expressive), color 140ms var(--ease-expressive);
+  }
+  .conn-leading {
+    border-radius: var(--radius-pill) var(--radius-xs) var(--radius-xs) var(--radius-pill);
+  }
+  .conn-trailing {
+    border-radius: var(--radius-xs) var(--radius-pill) var(--radius-pill) var(--radius-xs);
+  }
+  .conn-pill.is-checked {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    border-radius: var(--radius-pill);
+  }
+
+  .segmented-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .segmented-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--md-surface-container-lowest);
+    border-radius: var(--radius-xs);
+    transition: background-color 140ms var(--ease-expressive);
+  }
+  .segmented-item:hover {
+    background: color-mix(in srgb, var(--md-surface-container-lowest) 85%, var(--md-on-surface) 4%);
+  }
+  .segmented-item:first-child {
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+  }
+  .segmented-item:last-child,
+  .segmented-item:not(.is-collapsed):has(+ .is-collapsed) {
+    border-bottom-left-radius: var(--radius-lg);
+    border-bottom-right-radius: var(--radius-lg);
+  }
+  .segmented-item.is-collapsed {
+    display: none;
+  }
+
+  .segmented-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+  .seg-lead {
+    flex-shrink: 0;
+  }
+  .seg-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .seg-title {
+    color: var(--md-on-surface);
+  }
+  .seg-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--md-on-surface-variant);
+  }
+  .diffstat {
+    display: inline-flex;
+    gap: 5px;
+  }
+  .diff-add { color: #1a7f37; }
+  .diff-del { color: #cf222e; }
+  :global(html[data-theme="dark"]) .diff-add { color: #3fb950; }
+  :global(html[data-theme="dark"]) .diff-del { color: #f85149; }
+
+  .seg-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .pr-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-pill);
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+  }
+  .pr-pill:hover {
+    filter: brightness(0.95);
+  }
+
+  .pr-expand-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .pr-expand-btn {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+  }
+  .pr-expand-btn:hover {
+    filter: brightness(0.95);
+  }
+
+  /* Research Case Study Cards */
+  .case-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 600px) {
+    .case-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .case-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px;
+    border-radius: var(--radius-lg-inc);
+    background: var(--md-surface-container-lowest);
+    transition: transform 160ms var(--ease-expressive), box-shadow 160ms var(--ease-expressive);
+  }
+  .case-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .case-poster {
+    width: 100%;
+    height: 196px;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+  @media (min-width: 600px) {
+    .case-poster {
+      height: 220px;
+    }
+  }
+
+  .case-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 8px;
+  }
+  .case-head {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .case-title {
+    margin: 0;
+    color: var(--md-on-surface);
+  }
+  .case-meta {
+    margin: 0;
+    color: var(--md-tertiary);
+  }
+  .case-highlight {
+    margin: 0;
+    color: var(--md-on-surface);
+  }
+  .case-summary {
+    margin: 0;
+    color: var(--md-on-surface-variant);
+  }
+  .case-footer {
+    margin-top: auto;
+    padding-top: 6px;
+    padding-bottom: 2px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .case-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+  }
+</style>

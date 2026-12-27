@@ -1,0 +1,310 @@
+---
+import BiText from './BiText.astro';
+
+interface Props {
+  kind: 'pipeline' | 'unet' | 'scaling';
+}
+
+const { kind } = Astro.props;
+
+// Scaling chart coordinates (viewBox 640x256)
+const padL = 54;
+const padR = 20;
+const padT = 16;
+const padB = 42;
+const plotW = 640 - padL - padR;
+const plotH = 256 - padT - padB;
+const minLog = Math.log(1000);
+const maxLog = Math.log(25_000_000);
+const minPsnr = 30.0;
+const maxPsnr = 35.2;
+
+const sx = (p: number) => +(padL + ((Math.log(p) - minLog) / (maxLog - minLog)) * plotW).toFixed(1);
+const sy = (db: number) => +(padT + (1 - (db - minPsnr) / (maxPsnr - minPsnr)) * plotH).toFixed(1);
+
+const basicSeries: [number, number][] = [
+  [1800, 30.67],
+  [10600, 31.08],
+  [33000, 31.38],
+  [129000, 31.83],
+  [289000, 32.49],
+];
+const basicPolyline = basicSeries.map(([p, db]) => `${sx(p)},${sy(db)}`).join(' ');
+const pS = { x: sx(855_000), y: sy(33.45) };
+const pM = { x: sx(2_660_000), y: sy(33.66) };
+const pRife = { x: sx(3_040_000), y: sy(34.26) };
+const pNaf = { x: sx(17_100_000), y: sy(34.58) };
+---
+
+{kind === 'pipeline' && (
+  <figure class="diagram-figure">
+    <div class="diagram-scroll">
+      <svg class="diagram-svg" viewBox="0 0 800 184" style="min-width: 740px;" role="img" aria-label="ANVIL three-processor asynchronous pipeline">
+        <defs>
+          <marker id="ap-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 1L10 5L0 9Z" fill="var(--md-on-surface-variant)" />
+          </marker>
+          <marker id="ap-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 1L10 5L0 9Z" fill="var(--md-primary)" />
+          </marker>
+        </defs>
+
+        <!-- 1. H.264 Decode -->
+        <rect x="6" y="28" width="112" height="82" rx="8" fill="color-mix(in srgb, var(--md-tertiary-container) 45%, transparent)" stroke="color-mix(in srgb, var(--md-tertiary) 70%, transparent)" stroke-width="1.2" />
+        <text x="62" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="var(--md-on-surface)">H.264 Decode</text>
+        <text x="62" y="75" text-anchor="middle" font-size="9.5" class="mono" fill="var(--md-on-surface-variant)">export_mvs</text>
+        <text x="62" y="88" text-anchor="middle" font-size="9.5" class="mono" fill="var(--md-on-surface-variant)">I_0, I_1, MV</text>
+
+        <!-- 2. CPU Prealign -->
+        <line x1="118" y1="69" x2="138" y2="69" stroke="var(--md-on-surface-variant)" stroke-width="1.5" marker-end="url(#ap-v)" />
+        <text x="196" y="18" text-anchor="middle" font-size="10" font-weight="700" class="mono" fill="var(--md-primary)">CPU</text>
+        <rect x="140" y="28" width="112" height="82" rx="8" fill="color-mix(in srgb, var(--md-primary-container) 45%, transparent)" stroke="color-mix(in srgb, var(--md-primary) 70%, transparent)" stroke-width="1.2" />
+        <text x="196" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="var(--md-on-surface)" data-lang="zh">运动场稠密化</text>
+        <text x="196" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="var(--md-on-surface)" data-lang="en">Prealign</text>
+        <text x="196" y="75" text-anchor="middle" font-size="9.5" class="mono" fill="var(--md-on-surface-variant)">ZOH + 4x↓</text>
+        <text x="196" y="88" text-anchor="middle" font-size="9.5" class="mono" fill="var(--md-on-surface-variant)">2.9 ms</text>
+
+        <!-- 3. GPU Smooth + Warp -->
+        <line x1="252" y1="69" x2="269" y2="69" stroke="var(--md-on-surface-variant)" stroke-width="1.5" marker-end="url(#ap-v)" />
+        <text x="339" y="18" text-anchor="middle" font-size="10" font-weight="700" class="mono" fill="var(--md-secondary)">GPU (Vulkan)</text>
+        <rect x="271" y="28" width="136" height="82" rx="8" fill="color-mix(in srgb, var(--md-secondary-container) 55%, transparent)" stroke="color-mix(in srgb, var(--md-secondary) 75%, transparent)" stroke-width="1.2" />
+        <text x="339" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="var(--md-on-surface)" data-lang="zh">平滑 + 重映射</text>
+        <text x="339" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="var(--md-on-surface)" data-lang="en">Smooth + Warp</text>
+        <text x="339" y="75" text-anchor="middle" font-size="9.5" class="mono" fill="var(--md-on-surface-variant)">med5 + Gauss</text>
+        <text x="339" y="88" text-anchor="middle" font-size="9.5" class="mono" fill="var(--md-on-surface-variant)">+ quant 3.7 ms</text>
+
+        <!-- Copy + 6ch stacked tensor -->
+        <line x1="407" y1="69" x2="432" y2="69" stroke="var(--md-on-surface-variant)" stroke-width="1.5" marker-end="url(#ap-v)" />
+        <text x="420" y="59" text-anchor="middle" font-size="9" font-weight="600" class="mono" fill="var(--md-on-surface-variant)">0.9ms</text>
+        <rect x="441" y="47" width="34" height="32" rx="6" fill="color-mix(in srgb, var(--md-primary-container) 60%, transparent)" stroke="color-mix(in srgb, var(--md-primary) 55%, transparent)" stroke-width="1" />
+        <rect x="438" y="50" width="34" height="32" rx="6" fill="color-mix(in srgb, var(--md-primary-container) 75%, transparent)" stroke="color-mix(in srgb, var(--md-primary) 65%, transparent)" stroke-width="1" />
+        <rect x="435" y="53" width="34" height="32" rx="6" fill="var(--md-primary-container)" stroke="var(--md-primary)" stroke-width="1.3" />
+        <text x="452" y="73" text-anchor="middle" font-size="9.5" font-weight="600" class="mono" fill="var(--md-on-primary-container)">6ch</text>
+
+        <!-- 4. HTP ANVIL -->
+        <line x1="475" y1="69" x2="495" y2="69" stroke="var(--md-primary)" stroke-width="1.5" marker-end="url(#ap-p)" />
+        <text x="553" y="18" text-anchor="middle" font-size="10" font-weight="700" class="mono" fill="var(--md-primary)">HTP (INT8)</text>
+        <rect x="497" y="28" width="112" height="82" rx="8" fill="color-mix(in srgb, var(--md-primary) 14%, transparent)" stroke="var(--md-primary)" stroke-width="1.6" />
+        <text x="553" y="59" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--md-primary)">ANVIL</text>
+        <text x="553" y="75" text-anchor="middle" font-size="9.5" class="mono" fill="var(--md-on-surface-variant)">Conv + ReLU</text>
+        <text x="553" y="88" text-anchor="middle" font-size="9.5" class="mono" fill="var(--md-on-surface-variant)">13–17 ms</text>
+
+        <!-- 3ch stacked tensor -->
+        <line x1="609" y1="69" x2="623" y2="69" stroke="var(--md-on-surface-variant)" stroke-width="1.5" marker-end="url(#ap-v)" />
+        <rect x="628" y="52" width="28" height="28" rx="6" fill="color-mix(in srgb, var(--md-secondary-container) 60%, transparent)" stroke="color-mix(in srgb, var(--md-secondary) 55%, transparent)" stroke-width="1" />
+        <rect x="625" y="55" width="28" height="28" rx="6" fill="var(--md-secondary-container)" stroke="var(--md-secondary)" stroke-width="1.3" />
+        <text x="639" y="73" text-anchor="middle" font-size="9" font-weight="600" class="mono" fill="var(--md-on-secondary-container)">3ch</text>
+
+        <!-- 5. GPU Post-process -->
+        <line x1="656" y1="69" x2="670" y2="69" stroke="var(--md-on-surface-variant)" stroke-width="1.5" marker-end="url(#ap-v)" />
+        <text x="711" y="18" text-anchor="middle" font-size="10" font-weight="700" class="mono" fill="var(--md-secondary)">GPU</text>
+        <rect x="672" y="28" width="78" height="82" rx="8" fill="color-mix(in srgb, var(--md-secondary-container) 55%, transparent)" stroke="color-mix(in srgb, var(--md-secondary) 75%, transparent)" stroke-width="1.2" />
+        <text x="711" y="59" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--md-on-surface)" data-lang="zh">后处理</text>
+        <text x="711" y="59" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--md-on-surface)" data-lang="en">Post</text>
+        <text x="711" y="75" text-anchor="middle" font-size="9" class="mono" fill="var(--md-on-surface-variant)">dequant+res</text>
+        <text x="711" y="88" text-anchor="middle" font-size="9" class="mono" fill="var(--md-on-surface-variant)">YUV 3.3 ms</text>
+
+        <!-- 6. Output Î_0.5 -->
+        <line x1="750" y1="69" x2="762" y2="69" stroke="var(--md-on-surface-variant)" stroke-width="1.5" marker-end="url(#ap-v)" />
+        <rect x="764" y="51" width="32" height="36" rx="6" fill="var(--md-primary)" />
+        <text x="780" y="73" text-anchor="middle" font-size="9.5" font-weight="600" class="mono" fill="var(--md-on-primary)">Î_0.5</text>
+
+        <!-- Double-buffered overlap bracket -->
+        <line x1="140" y1="132" x2="609" y2="132" stroke="color-mix(in srgb, var(--md-primary) 60%, transparent)" stroke-width="1.4" stroke-dasharray="6 4" />
+        <line x1="140" y1="126" x2="140" y2="132" stroke="color-mix(in srgb, var(--md-primary) 60%, transparent)" stroke-width="1.4" />
+        <line x1="609" y1="126" x2="609" y2="132" stroke="color-mix(in srgb, var(--md-primary) 60%, transparent)" stroke-width="1.4" />
+        <text x="374.5" y="152" text-anchor="middle" font-size="9.5" class="mono" fill="var(--md-primary)" data-lang="zh">双缓冲异步流水线：第 N+1 帧 CPU/GPU 准备与第 N 帧 HTP 推理重叠（中位总耗时 28.4 ms）</text>
+        <text x="374.5" y="152" text-anchor="middle" font-size="9.5" class="mono" fill="var(--md-primary)" data-lang="en">Double-buffered async pipeline: Frame N+1 CPU/GPU prep overlaps Frame N HTP inference (28.4 ms median)</text>
+      </svg>
+    </div>
+    <BiText tag="figcaption" class="t-body-small paper-caption" zh="图 1：ANVIL 三处理器异步流水线" en="Fig. 1: ANVIL three-processor asynchronous pipeline" />
+  </figure>
+)}
+
+{kind === 'unet' && (
+  <figure class="diagram-figure">
+    <div class="diagram-scroll">
+      <svg class="diagram-svg" viewBox="0 0 800 272" style="min-width: 740px;" role="img" aria-label="UNet-v3b asymmetric channel and additive-skip architecture">
+        <defs>
+          <marker id="au-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M0 1L10 5L0 9Z" fill="var(--md-on-surface-variant)" />
+          </marker>
+          <marker id="au-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M0 1L10 5L0 9Z" fill="var(--md-primary)" />
+          </marker>
+          <marker id="au-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M0 1L10 5L0 9Z" fill="var(--md-secondary)" />
+          </marker>
+        </defs>
+
+        <!-- Column 0: 6ch Input -->
+        <text x="76" y="18" text-anchor="middle" font-size="9.5" font-weight="600" class="mono" fill="var(--md-on-surface-variant)">H x W</text>
+        <rect x="35" y="29" width="88" height="58" rx="6" fill="color-mix(in srgb, var(--md-tertiary-container) 35%, transparent)" stroke="color-mix(in srgb, var(--md-tertiary) 55%, transparent)" stroke-width="1" />
+        <rect x="32" y="32" width="88" height="58" rx="6" fill="color-mix(in srgb, var(--md-tertiary-container) 65%, transparent)" stroke="var(--md-tertiary)" stroke-width="1.3" />
+        <text x="76" y="54" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--md-on-surface)">6ch Input</text>
+        <text x="76" y="68" text-anchor="middle" font-size="9" class="mono" fill="var(--md-on-surface-variant)">Conv 3x3</text>
+        <text x="76" y="80" text-anchor="middle" font-size="9" class="mono" fill="var(--md-on-surface-variant)">6 -&gt; 16</text>
+
+        <line x1="124" y1="61" x2="156" y2="61" stroke="var(--md-on-surface-variant)" stroke-width="1.4" marker-end="url(#au-v)" />
+
+        <!-- 4 Encoder / Decoder stages -->
+        {[
+          { x: 160, scale: 'H x W', ch: 'ch=16', enc: 'x1', h: 58, layers: 2 },
+          { x: 288, scale: 'H/2', ch: 'ch=32', enc: 'x1', h: 52, layers: 3 },
+          { x: 416, scale: 'H/4', ch: 'ch=64/96', enc: 'x1/2', h: 46, layers: 4 },
+          { x: 544, scale: 'H/8', ch: 'ch=64/96', enc: 'x2', h: 42, layers: 4 },
+        ].map((st, idx) => {
+          const w = 98;
+          const ey = 61 - st.h / 2;
+          const dy = 183 - st.h / 2;
+          const cx = st.x + w / 2;
+          const nextX = st.x + 128;
+          const rightEdge = st.x + w + (st.layers - 1) * 3;
+          return (
+            <g>
+              <text x={cx} y="18" text-anchor="middle" font-size="9.5" font-weight="600" class="mono" fill="var(--md-on-surface-variant)">{st.scale}</text>
+              {/* Encoder back sheet */}
+              <rect x={st.x + 4} y={ey - 4} width={w} height={st.h} rx="6" fill="color-mix(in srgb, var(--md-primary-container) 32%, transparent)" stroke="color-mix(in srgb, var(--md-primary) 50%, transparent)" stroke-width="1" />
+              <rect x={st.x} y={ey} width={w} height={st.h} rx="6" fill="color-mix(in srgb, var(--md-primary-container) 72%, transparent)" stroke="var(--md-primary)" stroke-width="1.3" />
+              <text x={cx} y={61 - 3} text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--md-on-surface)">ResBlock</text>
+              <text x={cx} y={61 + 11} text-anchor="middle" font-size="9" class="mono" fill="var(--md-on-surface-variant)">{st.enc}, {st.ch}</text>
+
+              {/* Additive skip + */}
+              <line x1={cx} y1={ey + st.h} x2={cx} y2="113" stroke="var(--md-primary)" stroke-width="1.4" />
+              <circle cx={cx} cy="122" r="9" fill="var(--md-surface)" stroke="var(--md-primary)" stroke-width="1.4" />
+              <line x1={cx - 4.3} y1="122" x2={cx + 4.3} y2="122" stroke="var(--md-primary)" stroke-width="1.5" stroke-linecap="round" />
+              <line x1={cx} y1="117.7" x2={cx} y2="126.3" stroke="var(--md-primary)" stroke-width="1.5" stroke-linecap="round" />
+              <line x1={cx} y1="131" x2={cx} y2={dy - 6} stroke="var(--md-primary)" stroke-width="1.4" marker-end="url(#au-p)" />
+
+              {/* Decoder back sheet */}
+              <rect x={st.x + 4} y={dy - 4} width={w} height={st.h} rx="6" fill="color-mix(in srgb, var(--md-surface-container-highest) 55%, transparent)" stroke="color-mix(in srgb, var(--md-secondary) 50%, transparent)" stroke-width="1" />
+              <rect x={st.x} y={dy} width={w} height={st.h} rx="6" fill="var(--md-surface)" stroke="var(--md-secondary)" stroke-width="1.3" />
+              <text x={cx} y={183 - 3} text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--md-on-surface)">ResBlock</text>
+              <text x={cx} y={183 + 11} text-anchor="middle" font-size="9" class="mono" fill="var(--md-on-surface-variant)">x1, {st.ch}</text>
+
+              {/* Down arrow */}
+              <line x1={rightEdge} y1="61" x2={nextX - 4} y2="61" stroke="var(--md-on-surface-variant)" stroke-width="1.4" marker-end="url(#au-v)" />
+              <text x={(rightEdge + nextX) / 2} y="53" text-anchor="middle" font-size="9" class="mono" fill="var(--md-on-surface-variant)">↓2</text>
+
+              {/* Up arrow */}
+              {idx < 3 && (
+                <>
+                  <line x1={nextX - 2} y1="183" x2={rightEdge + 2} y2="183" stroke="var(--md-secondary)" stroke-width="1.4" marker-end="url(#au-s)" />
+                  <text x={(rightEdge + nextX) / 2} y="197" text-anchor="middle" font-size="9" class="mono" fill="var(--md-secondary)">↑2</text>
+                </>
+              )}
+            </g>
+          );
+        })}
+
+        <!-- Bottleneck H/16 -->
+        <text x="726" y="18" text-anchor="middle" font-size="9.5" font-weight="600" class="mono" fill="var(--md-on-surface-variant)">H/16</text>
+        <rect x="678" y="34" width="104" height="44" rx="6" fill="color-mix(in srgb, var(--md-primary-container) 45%, transparent)" stroke="color-mix(in srgb, var(--md-primary) 55%, transparent)" stroke-width="1" />
+        <rect x="672" y="39" width="104" height="44" rx="6" fill="color-mix(in srgb, var(--md-primary) 22%, transparent)" stroke="var(--md-primary)" stroke-width="1.4" />
+        <text x="724" y="58" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--md-primary)">Bottleneck</text>
+        <text x="724" y="72" text-anchor="middle" font-size="9" class="mono" fill="var(--md-on-surface-variant)">x4/8, 64/96</text>
+
+        <!-- Elbow Bottleneck -> Dec H/8 -->
+        <path d="M724 83 V183 H652" fill="none" stroke="var(--md-secondary)" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#au-s)" />
+        <text x="692" y="198" text-anchor="middle" font-size="9" class="mono" fill="var(--md-secondary)">ConvT ↑2</text>
+
+        <!-- Conv 1x1 Head -->
+        <line x1="158" y1="183" x2="124" y2="183" stroke="var(--md-secondary)" stroke-width="1.4" marker-end="url(#au-s)" />
+        <rect x="32" y="160" width="88" height="46" rx="8" fill="color-mix(in srgb, var(--md-secondary-container) 75%, transparent)" stroke="var(--md-secondary)" stroke-width="1.2" />
+        <text x="76" y="180" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--md-on-surface)">Conv 1x1</text>
+        <text x="76" y="194" text-anchor="middle" font-size="9" class="mono" fill="var(--md-on-surface-variant)">3ch, zero-init</text>
+
+        <!-- Final residual + -->
+        <line x1="76" y1="206" x2="76" y2="220" stroke="var(--md-secondary)" stroke-width="1.4" marker-end="url(#au-s)" />
+        <circle cx="76" cy="231" r="9" fill="var(--md-secondary-container)" stroke="var(--md-secondary)" stroke-width="1.4" />
+        <line x1="71.7" y1="231" x2="80.3" y2="231" stroke="var(--md-secondary)" stroke-width="1.5" stroke-linecap="round" />
+        <line x1="76" y1="226.7" x2="76" y2="235.3" stroke="var(--md-secondary)" stroke-width="1.5" stroke-linecap="round" />
+
+        <!-- Residual bypass -->
+        <path d="M32 61 H14 V231 H65" fill="none" stroke="var(--md-on-surface-variant)" stroke-width="1.4" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#au-v)" />
+        <text x="19" y="124" font-size="9" class="mono" fill="var(--md-on-surface-variant)">avg(Ĩ_0, Ĩ_1)</text>
+
+        <!-- Output Î_0.5 -->
+        <line x1="85" y1="231" x2="112" y2="231" stroke="var(--md-primary)" stroke-width="1.5" marker-end="url(#au-p)" />
+        <text x="118" y="235" font-size="11" font-weight="600" class="mono" fill="var(--md-primary)">Î_0.5</text>
+
+        <!-- Deploy note box -->
+        <rect x="498" y="236" width="290" height="28" rx="6" fill="color-mix(in srgb, var(--md-surface-container-highest) 45%, transparent)" stroke="var(--md-outline-variant)" stroke-dasharray="6 4" stroke-width="1.1" />
+        <text x="643" y="254" text-anchor="middle" font-size="9" class="mono" fill="var(--md-on-surface-variant)" data-lang="zh">部署期优化：BN 折叠入卷积 + 加法跳连（92 -&gt; 84 算子）</text>
+        <text x="643" y="254" text-anchor="middle" font-size="9" class="mono" fill="var(--md-on-surface-variant)" data-lang="en">Deploy: BN fused into Conv + Add skips (92 -&gt; 84 ops)</text>
+      </svg>
+    </div>
+    <BiText tag="figcaption" class="t-body-small paper-caption" zh="图 2：UNet-v3b 非对称通道与加法跳连架构" en="Fig. 2: UNet-v3b asymmetric channel and additive-skip architecture" />
+  </figure>
+)}
+
+{kind === 'scaling' && (
+  <figure class="diagram-figure">
+    <div class="diagram-scroll">
+      <svg class="diagram-svg" viewBox="0 0 640 256" style="min-width: 540px;" role="img" aria-label="Vimeo90K PSNR scaling with model parameters">
+        <!-- Plot box -->
+        <rect x={padL} y={padT} width={plotW} height={plotH} fill="none" stroke="color-mix(in srgb, var(--md-outline-variant) 75%, transparent)" stroke-width="1" />
+
+        <!-- Y ticks 30..35 -->
+        {[30, 31, 32, 33, 34, 35].map((db) => {
+          const y = sy(db);
+          return (
+            <g>
+              <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke="color-mix(in srgb, var(--md-outline-variant) 28%, transparent)" stroke-width="1" />
+              <line x1={padL - 4} y1={y} x2={padL} y2={y} stroke="var(--md-on-surface-variant)" stroke-width="1" />
+              <text x={padL - 8} y={y + 3.5} text-anchor="end" font-size="9.5" class="mono" fill="var(--md-on-surface-variant)">{db}</text>
+            </g>
+          );
+        })}
+        <text x="4" y={padT + 8} font-size="10" font-weight="600" fill="var(--md-on-surface-variant)">PSNR (dB)</text>
+
+        <!-- X log ticks -->
+        {[
+          [1_000, '1K'],
+          [10_000, '10K'],
+          [100_000, '100K'],
+          [1_000_000, '1M'],
+          [10_000_000, '10M'],
+        ].map(([p, label]) => {
+          const x = sx(p as number);
+          return (
+            <g>
+              <line x1={x} y1={padT} x2={x} y2={padT + plotH} stroke="color-mix(in srgb, var(--md-outline-variant) 25%, transparent)" stroke-width="1" />
+              <line x1={x} y1={padT + plotH} x2={x} y2={padT + plotH + 4} stroke="var(--md-on-surface-variant)" stroke-width="1" />
+              <text x={x} y={padT + plotH + 17} text-anchor="middle" font-size="9.5" class="mono" fill="var(--md-on-surface-variant)">{label}</text>
+            </g>
+          );
+        })}
+        <text x={padL + plotW / 2} y="250" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--md-on-surface-variant)" data-lang="zh">参数量 (对数坐标)</text>
+        <text x={padL + plotW / 2} y="250" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--md-on-surface-variant)" data-lang="en">Parameters (log scale)</text>
+
+        <!-- Reference lines -->
+        <line x1={padL} y1={pRife.y} x2={padL + plotW} y2={pRife.y} stroke="var(--md-tertiary)" stroke-width="1.4" stroke-dasharray="6 4" />
+        <line x1={padL} y1={pNaf.y} x2={padL + plotW} y2={pNaf.y} stroke="var(--md-secondary)" stroke-width="1.4" stroke-dasharray="6 4" />
+
+        <!-- Basic series -->
+        <polyline points={basicPolyline} fill="none" stroke="var(--md-secondary)" stroke-width="2" stroke-dasharray="7 5" />
+        {basicSeries.map(([p, db]) => (
+          <circle cx={sx(p)} cy={sy(db)} r="4.2" fill="var(--md-secondary)" />
+        ))}
+        <text x={sx(289_000) + 8} y={sy(32.49) + 4} font-size="9.5" font-weight="600" class="mono" fill="var(--md-secondary)">D-unet-l (32.49)</text>
+
+        <!-- Smoothed series (ANVIL-S, ANVIL-M) -->
+        <line x1={pS.x} y1={pS.y} x2={pM.x} y2={pM.y} stroke="var(--md-primary)" stroke-width="3" stroke-linecap="round" />
+        <rect x={pS.x - 5} y={pS.y - 5} width="10" height="10" fill="var(--md-primary)" />
+        <rect x={pM.x - 5} y={pM.y - 5} width="10" height="10" fill="var(--md-primary)" />
+        <text x={pS.x - 9} y={pS.y + 12} text-anchor="end" font-size="9.5" font-weight="600" class="mono" fill="var(--md-primary)">ANVIL-S (33.45)</text>
+        <text x={pM.x + 9} y={pM.y + 12} font-size="9.5" font-weight="600" class="mono" fill="var(--md-primary)">ANVIL-M (33.66)</text>
+
+        <!-- RIFE HDv3 diamond -->
+        <polygon points={`${pRife.x},${pRife.y - 6} ${pRife.x + 6},${pRife.y} ${pRife.x},${pRife.y + 6} ${pRife.x - 6},${pRife.y}`} fill="var(--md-tertiary)" />
+        <text x={pRife.x - 10} y={pRife.y + 13} text-anchor="end" font-size="9.5" font-weight="600" class="mono" fill="var(--md-tertiary)">RIFE HDv3 (34.26)</text>
+
+        <!-- NAFNet ceiling triangle -->
+        <polygon points={`${pNaf.x},${pNaf.y - 6} ${pNaf.x + 6},${pNaf.y + 5} ${pNaf.x - 6},${pNaf.y + 5}`} fill="var(--md-secondary)" />
+        <text x={pNaf.x - 10} y={pNaf.y - 5} text-anchor="end" font-size="9.5" font-weight="600" class="mono" fill="var(--md-secondary)">NAFNet ceiling (34.58)</text>
+      </svg>
+    </div>
+    <BiText tag="figcaption" class="t-body-small paper-caption" zh="图 4：Vimeo90K 画质随模型参数量缩放曲线" en="Fig. 4: Vimeo90K PSNR scaling with model parameters" />
+  </figure>
+)}
