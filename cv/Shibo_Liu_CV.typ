@@ -45,7 +45,7 @@
 #cv-entry(
   title-link("https://github.com/NihilDigit/piko", "Piko"),
   subtitle: [Cross-Platform PikPak Client],
-  date: [2025 – 2026],
+  date: [2026],
   meta: meta-row(
     [Sole author],
     stat-star[#thousands(piko-stars) stars],

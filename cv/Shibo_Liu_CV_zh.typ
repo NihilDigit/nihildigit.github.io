@@ -46,7 +46,7 @@
 #cv-entry(
   title-link("https://github.com/NihilDigit/piko", "Piko"),
   subtitle: [跨平台 PikPak 客户端],
-  date: [2025 – 2026],
+  date: [2026],
   meta: meta-row(
     [独立作者],
     stat-star[#thousands(piko-stars) Stars],
