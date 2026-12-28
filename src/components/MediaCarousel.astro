@@ -18,10 +18,12 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
   <div class="carousel-track" data-carousel-track>
     {gallery.map((shot, idx) => {
       const isAnimated = shot.lightEn.includes('/piko/feed');
+      const initSlot = idx === 0 ? 'hero' : idx === 1 ? 'medium' : idx === 2 ? 'small' : 'collapsed';
       return (
         <div
           class:list={['carousel-slide', transparentStage && 'is-transparent-stage', idx === 0 && 'is-current']}
           data-carousel-slide={idx}
+          data-slot={initSlot}
           data-animated={isAnimated ? 'true' : undefined}
           data-title={projectTitle}
           data-caption-en={`${projectTitle} — ${shot.labelEn}`}
@@ -95,6 +97,8 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
 
       let currentIndex = 0;
 
+      const isMultiBrowse = () => window.innerWidth >= 600;
+
       const stopAnimated = (slide: HTMLElement) => {
         const img = slide.querySelector<HTMLImageElement>('img[data-adaptive-media]');
         const playOverlay = slide.querySelector<HTMLElement>('[data-anim-play-overlay]');
@@ -129,26 +133,57 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
 
       const stopAllAnimated = () => slides.forEach(stopAnimated);
 
+      /**
+       * Material 3 Expressive HorizontalMultiBrowseCarousel slot assignment:
+       * Always shows one large hero item + neighboring medium/small masked peek items
+       * filling 100% of the container width cleanly without awkward half-clipped edges.
+       */
+      const assignSlots = () => {
+        const n = slides.length;
+        const c = currentIndex;
+        slides.forEach((s, i) => {
+          let slot = 'collapsed';
+          if (i === c) {
+            slot = 'hero';
+          } else if (c === 0) {
+            if (i === 1) slot = 'medium';
+            else if (i === 2) slot = 'small';
+          } else if (c === n - 1) {
+            if (i === n - 2) slot = 'medium';
+            else if (i === n - 3) slot = 'small';
+          } else {
+            if (i === c - 1) slot = 'small';
+            else if (i === c + 1) slot = 'medium';
+          }
+          s.dataset.slot = slot;
+          s.classList.toggle('is-current', i === c);
+        });
+      };
+
       const updateNav = () => {
         if (prevBtn) prevBtn.hidden = currentIndex <= 0;
         if (nextBtn) nextBtn.hidden = currentIndex >= slides.length - 1;
-        slides.forEach((s, i) => s.classList.toggle('is-current', i === currentIndex));
+        assignSlots();
       };
 
-      const scrollToIndex = (idx: number) => {
+      const goToIndex = (idx: number) => {
         const clamped = Math.max(0, Math.min(slides.length - 1, idx));
         stopAllAnimated();
         currentIndex = clamped;
-        const target = slides[clamped];
-        track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
         updateNav();
+        if (!isMultiBrowse()) {
+          const target = slides[clamped];
+          track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+        }
       };
 
-      prevBtn?.addEventListener('click', () => scrollToIndex(currentIndex - 1));
-      nextBtn?.addEventListener('click', () => scrollToIndex(currentIndex + 1));
+      prevBtn?.addEventListener('click', () => goToIndex(currentIndex - 1));
+      nextBtn?.addEventListener('click', () => goToIndex(currentIndex + 1));
 
+      // Mobile scroll-snap sync
       let scrollTimer: number | undefined;
       track.addEventListener('scroll', () => {
+        if (isMultiBrowse()) return;
         window.clearTimeout(scrollTimer);
         scrollTimer = window.setTimeout(() => {
           const left = track.scrollLeft;
@@ -168,6 +203,28 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
           }
         }, 60);
       }, { passive: true });
+
+      // Desktop swipe / drag gesture support
+      let dragStartX = 0;
+      let dragging = false;
+      let suppressClick = false;
+      track.addEventListener('pointerdown', (e) => {
+        if (!isMultiBrowse() || e.button !== 0) return;
+        dragStartX = e.clientX;
+        dragging = true;
+        suppressClick = false;
+      });
+      track.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        const delta = e.clientX - dragStartX;
+        if (Math.abs(delta) > 48) {
+          suppressClick = true;
+          goToIndex(delta < 0 ? currentIndex + 1 : currentIndex - 1);
+          window.setTimeout(() => { suppressClick = false; }, 120);
+        }
+      });
+      track.addEventListener('pointercancel', () => { dragging = false; });
 
       const openSlideLightbox = (slide: HTMLElement) => {
         const img = slide.querySelector<HTMLImageElement>('img[data-adaptive-media]');
@@ -196,8 +253,9 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
         });
 
         slide.addEventListener('click', () => {
-          if (idx !== currentIndex && window.innerWidth >= 600) {
-            scrollToIndex(idx);
+          if (suppressClick) return;
+          if (idx !== currentIndex && isMultiBrowse()) {
+            goToIndex(idx);
             return;
           }
           if (slide.dataset.animated === 'true') {
@@ -239,6 +297,7 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
     }
   }
 
+  /* Mobile (< 600px): horizontal pager with scroll-snap */
   .carousel-track {
     display: flex;
     gap: 10px;
@@ -251,12 +310,6 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
   }
   .carousel-track::-webkit-scrollbar {
     display: none;
-  }
-
-  @media (min-width: 600px) {
-    .carousel-track {
-      gap: 12px;
-    }
   }
 
   .carousel-slide {
@@ -273,15 +326,78 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
     background: transparent;
   }
 
+  /* Tablet / Desktop (>= 600px): M3 Expressive HorizontalMultiBrowseCarousel */
   @media (min-width: 600px) {
+    .carousel-track {
+      gap: 0;
+      overflow: hidden;
+      scroll-snap-type: none;
+    }
+
     .carousel-slide {
-      flex: 0 0 min(500px, 84%);
+      scroll-snap-align: none;
+      margin-right: 12px;
+      transition:
+        flex-basis 420ms var(--ease-expressive),
+        flex-grow 420ms var(--ease-expressive),
+        margin-right 420ms var(--ease-expressive),
+        opacity 300ms var(--ease-expressive);
+      will-change: flex-basis, opacity;
+    }
+
+    .carousel-slide[data-slot="hero"] {
+      flex: 1 1 0%;
+      min-width: 0;
+      opacity: 1;
+    }
+
+    .carousel-slide[data-slot="medium"] {
+      flex: 0 0 128px;
+      opacity: 1;
+    }
+
+    .carousel-slide[data-slot="small"] {
+      flex: 0 0 56px;
+      opacity: 1;
+    }
+
+    .carousel-slide[data-slot="collapsed"] {
+      flex: 0 0 0px;
+      margin-right: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Remove trailing gap on the last visible slide */
+    .carousel-slide[data-slot="hero"]:last-child,
+    .carousel-slide[data-slot="medium"]:last-child,
+    .carousel-slide[data-slot="small"]:last-child,
+    .carousel-slide:not([data-slot="collapsed"]):has(+ .carousel-slide[data-slot="collapsed"]) {
+      margin-right: 0;
+    }
+
+    /* Mask-reveal image without squishing during slot morph */
+    .carousel-slide:not([data-slot="hero"]) .carousel-img {
+      object-fit: cover;
+    }
+    .carousel-slide:not([data-slot="hero"]) .slide-badge,
+    .carousel-slide:not([data-slot="hero"]) .anim-play-overlay,
+    .carousel-slide:not([data-slot="hero"]) .anim-controls {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .carousel-slide:not([data-slot="hero"]):hover {
+      filter: brightness(0.96);
     }
   }
 
   @media (min-width: 840px) {
-    .carousel-slide {
-      flex: 0 0 min(640px, 78%);
+    .carousel-slide[data-slot="medium"] {
+      flex-basis: 156px;
+    }
+    .carousel-slide[data-slot="small"] {
+      flex-basis: 64px;
     }
   }
 
@@ -293,9 +409,11 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
   }
   .fit-cover {
     object-fit: cover;
+    object-position: center;
   }
   .fit-contain {
     object-fit: contain;
+    object-position: center;
   }
 
   .anim-play-overlay {
@@ -305,9 +423,7 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
     align-items: center;
     justify-content: center;
     pointer-events: none;
-  }
-  .anim-play-overlay[hidden] {
-    display: none;
+    transition: opacity 220ms var(--ease-expressive);
   }
   .anim-play-circle {
     width: 58px;
@@ -332,9 +448,7 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
     display: flex;
     gap: 8px;
     z-index: 2;
-  }
-  .anim-controls[hidden] {
-    display: none;
+    transition: opacity 220ms var(--ease-expressive);
   }
   .anim-ctrl-btn {
     width: 34px;
@@ -359,6 +473,8 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
     background: color-mix(in srgb, var(--md-surface-container-low) 92%, transparent);
     color: var(--md-on-surface);
     pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 220ms var(--ease-expressive);
   }
 
   @media (min-width: 840px) {
@@ -382,9 +498,6 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     transition: transform 140ms var(--ease-expressive), filter 140ms var(--ease-expressive);
     z-index: 3;
-  }
-  .carousel-nav[hidden] {
-    display: none;
   }
   .carousel-nav:hover {
     filter: brightness(1.08);
