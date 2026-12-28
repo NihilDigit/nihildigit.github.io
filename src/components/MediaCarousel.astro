@@ -15,64 +15,74 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
 ---
 
 <div class="carousel-wrap" data-carousel={carouselId} data-total={gallery.length}>
-  <div class="carousel-track" data-carousel-track>
-    {gallery.map((shot, idx) => {
-      const isAnimated = shot.lightEn.includes('/piko/feed');
-      const initSlot = idx === 0 ? 'hero' : idx === 1 ? 'medium' : idx === 2 ? 'small' : 'collapsed';
-      return (
-        <div
-          class:list={['carousel-slide', transparentStage && 'is-transparent-stage', idx === 0 && 'is-current']}
-          data-carousel-slide={idx}
-          data-slot={initSlot}
-          data-animated={isAnimated ? 'true' : undefined}
-          data-title={projectTitle}
-          data-caption-en={`${projectTitle} — ${shot.labelEn}`}
-          data-caption-zh={`${projectTitle} — ${shot.labelZh}`}
-        >
-          <img
-            src={previewSrc(shot.lightEn, 1440)}
-            alt={`${projectTitle} — ${shot.labelEn}`}
-            loading={idx === 0 ? 'eager' : 'lazy'}
-            decoding="async"
-            class:list={['carousel-img', transparentStage ? 'fit-contain' : 'fit-cover']}
-            data-adaptive-media
-            data-src-light-en={shot.lightEn}
-            data-src-dark-en={shot.darkEn}
-            data-src-light-zh={shot.lightZh}
-            data-src-dark-zh={shot.darkZh}
-            data-preview-light-en={previewSrc(shot.lightEn, 1440)}
-            data-preview-dark-en={previewSrc(shot.darkEn, 1440)}
-            data-preview-light-zh={previewSrc(shot.lightZh, 1440)}
-            data-preview-dark-zh={previewSrc(shot.darkZh, 1440)}
-            data-label-en={`${projectTitle} — ${shot.labelEn}`}
-            data-label-zh={`${projectTitle} — ${shot.labelZh}`}
-          />
+  <!-- Native scroll container drives 1:1 touch/trackpad/mouse-drag scroll & single-advance snap -->
+  <div class="carousel-scroller" data-carousel-scroller tabindex="0" role="region" aria-label={`${projectTitle} gallery`}>
+    <div class="carousel-spacer" data-carousel-spacer>
+      {gallery.map((_, idx) => (
+        <div class="carousel-snap-stop" data-snap-stop={idx}></div>
+      ))}
+    </div>
 
-          {isAnimated && (
-            <div class="anim-play-overlay" data-anim-play-overlay>
-              <span class="anim-play-circle" aria-hidden="true">
-                <Icon name="play" size={28} />
-              </span>
+    <!-- Sticky viewport stage rendering M3 Keyline-interpolated masked items -->
+    <div class="carousel-stage" data-carousel-stage>
+      {gallery.map((shot, idx) => {
+        const isAnimated = shot.lightEn.includes('/piko/feed');
+        return (
+          <div
+            class:list={['carousel-slide', transparentStage && 'is-transparent-stage', idx === 0 && 'is-current']}
+            data-carousel-slide={idx}
+            data-animated={isAnimated ? 'true' : undefined}
+            data-title={projectTitle}
+            data-caption-en={`${projectTitle} — ${shot.labelEn}`}
+            data-caption-zh={`${projectTitle} — ${shot.labelZh}`}
+          >
+            <div class="carousel-slide-inner" data-slide-inner>
+              <img
+                src={previewSrc(shot.lightEn, 1440)}
+                alt={`${projectTitle} — ${shot.labelEn}`}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                class:list={['carousel-img', transparentStage ? 'fit-contain' : 'fit-cover']}
+                data-adaptive-media
+                data-src-light-en={shot.lightEn}
+                data-src-dark-en={shot.darkEn}
+                data-src-light-zh={shot.lightZh}
+                data-src-dark-zh={shot.darkZh}
+                data-preview-light-en={previewSrc(shot.lightEn, 1440)}
+                data-preview-dark-en={previewSrc(shot.darkEn, 1440)}
+                data-preview-light-zh={previewSrc(shot.lightZh, 1440)}
+                data-preview-dark-zh={previewSrc(shot.darkZh, 1440)}
+                data-label-en={`${projectTitle} — ${shot.labelEn}`}
+                data-label-zh={`${projectTitle} — ${shot.labelZh}`}
+              />
             </div>
-          )}
 
-          {isAnimated && (
-            <div class="anim-controls" data-anim-controls hidden>
-              <button type="button" class="anim-ctrl-btn" data-anim-pause aria-label="Pause">
-                <Icon name="pause" size={16} />
-              </button>
-              <button type="button" class="anim-ctrl-btn" data-anim-fullscreen aria-label="Open fullscreen">
-                <Icon name="open-in-full" size={16} />
-              </button>
-            </div>
-          )}
+            {isAnimated && (
+              <div class="anim-play-overlay" data-anim-play-overlay>
+                <span class="anim-play-circle" aria-hidden="true">
+                  <Icon name="play" size={28} />
+                </span>
+              </div>
+            )}
 
-          <span class="slide-badge t-label-medium-em">
-            <BiText zh={shot.labelZh} en={shot.labelEn} />
-          </span>
-        </div>
-      );
-    })}
+            {isAnimated && (
+              <div class="anim-controls" data-anim-controls hidden>
+                <button type="button" class="anim-ctrl-btn" data-anim-pause aria-label="Pause">
+                  <Icon name="pause" size={16} />
+                </button>
+                <button type="button" class="anim-ctrl-btn" data-anim-fullscreen aria-label="Open fullscreen">
+                  <Icon name="open-in-full" size={16} />
+                </button>
+              </div>
+            )}
+
+            <span class="slide-badge t-label-medium-em" data-slide-badge>
+              <BiText zh={shot.labelZh} en={shot.labelEn} />
+            </span>
+          </div>
+        );
+      })}
+    </div>
   </div>
 
   <button type="button" class="carousel-nav carousel-prev" data-carousel-prev aria-label="Previous slide" hidden>
@@ -84,20 +94,155 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
 </div>
 
 <script>
+  /**
+   * Faithful port of androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
+   * (Keylines.kt, Strategy.kt, Carousel.kt):
+   * - Native horizontal scroll container provides 1:1 trackpad/touch inertia & single-advance snap.
+   * - Each frame interpolates KeylineList across start/default/end scroll phases, then maps each
+   *   item's unadjustedCenter through (keylineBefore, keylineAfter) -> (maskedWidth, offset).
+   * - Inner media stays at full largeWidth centered inside the rounded mask clip (no image squishing).
+   */
+
+  interface Keyline {
+    size: number;
+    offset: number;
+    unadjustedOffset: number;
+    isAnchor: boolean;
+  }
+
+  function lerp(a: number, b: number, t: number): number {
+    return a + (b - a) * t;
+  }
+
+  function lerpKeyline(a: Keyline, b: Keyline, t: number): Keyline {
+    return {
+      size: lerp(a.size, b.size, t),
+      offset: lerp(a.offset, b.offset, t),
+      unadjustedOffset: lerp(a.unadjustedOffset, b.unadjustedOffset, t),
+      isAnchor: t < 0.5 ? a.isAnchor : b.isAnchor,
+    };
+  }
+
+  function lerpKeylineList(from: Keyline[], to: Keyline[], t: number): Keyline[] {
+    return from.map((k, i) => lerpKeyline(k, to[i], t));
+  }
+
+  function buildMultiBrowseStrategy(containerW: number, itemCount: number) {
+    const isCompact = containerW < 540;
+    if (isCompact) {
+      // Single-page pager on compact phones (matches HorizontalPager in Screens.kt)
+      const spacing = 10;
+      const largeSize = containerW;
+      const step = largeSize + spacing;
+      return {
+        isCompact: true,
+        largeSize,
+        smallSize: largeSize,
+        spacing,
+        step,
+        maxScroll: Math.max(0, (itemCount - 1) * step),
+        snapOffsets: Array.from({ length: itemCount }, (_, i) => i * step),
+        getKeylines: (): Keyline[] => [],
+      };
+    }
+
+    const spacing = 12;
+    const anchorSize = 10;
+    const preferred = containerW >= 760 ? 640 : 500;
+    const minSmall = 64;
+    const maxSmall = 172;
+
+    // Fit 1 Large + 1 Small cleanly inside containerW (exact M3 multiBrowseKeylineList arrangement)
+    const targetSmall = Math.max(minSmall, Math.min(maxSmall, preferred / 3));
+    let largeSize = Math.min(preferred, containerW - minSmall - spacing);
+    let smallSize = containerW - largeSize - spacing;
+    if (smallSize > maxSmall) {
+      smallSize = maxSmall;
+      largeSize = containerW - smallSize - spacing;
+    } else if (smallSize < minSmall) {
+      smallSize = targetSmall;
+      largeSize = Math.max(200, containerW - smallSize - spacing);
+    }
+
+    const step = largeSize + spacing;
+    // Exact M3 calculateMaxScrollOffset: aligns last item's unadjustedCenter to endKeylines' Large offset
+    const endLeadOffset = smallSize + spacing;
+    const maxScroll = Math.max(0, (itemCount - 1) * step - endLeadOffset);
+    const snapOffsets = Array.from({ length: itemCount }, (_, i) =>
+      i === itemCount - 1 ? maxScroll : Math.min(maxScroll, i * step),
+    );
+
+    // Start keylines: [LeftAnchor, Large(focal 0), Small(peek right), RightAnchor]
+    const startKeylines: Keyline[] = [
+      { size: anchorSize, offset: -anchorSize / 2 - spacing, unadjustedOffset: -step + largeSize / 2, isAnchor: true },
+      { size: largeSize, offset: largeSize / 2, unadjustedOffset: largeSize / 2, isAnchor: false },
+      { size: smallSize, offset: largeSize + spacing + smallSize / 2, unadjustedOffset: largeSize / 2 + step, isAnchor: false },
+      { size: anchorSize, offset: containerW + spacing + anchorSize / 2, unadjustedOffset: largeSize / 2 + 2 * step, isAnchor: true },
+    ];
+
+    // End keylines: [LeftAnchor, Small(peek left), Large(focal last), RightAnchor]
+    const endLargeCenter = smallSize + spacing + largeSize / 2;
+    const endKeylines: Keyline[] = [
+      { size: anchorSize, offset: -anchorSize / 2 - spacing, unadjustedOffset: endLargeCenter - 2 * step, isAnchor: true },
+      { size: smallSize, offset: smallSize / 2, unadjustedOffset: endLargeCenter - step, isAnchor: false },
+      { size: largeSize, offset: endLargeCenter, unadjustedOffset: endLargeCenter, isAnchor: false },
+      { size: anchorSize, offset: containerW + spacing + anchorSize / 2, unadjustedOffset: endLargeCenter + step, isAnchor: true },
+    ];
+
+    // Shift smoothly from startKeylines -> endKeylines across the final snap interval (exact M3 Strategy.kt)
+    const prevLastSnap = itemCount >= 2 ? snapOffsets[itemCount - 2] : 0;
+    const endShiftRange = Math.max(1, maxScroll - prevLastSnap);
+    const getKeylines = (scrollOffset: number): Keyline[] => {
+      if (maxScroll <= 0 || itemCount <= 1) return startKeylines;
+      const distFromEnd = maxScroll - scrollOffset;
+      if (distFromEnd < endShiftRange) {
+        const t = Math.max(0, Math.min(1, 1 - distFromEnd / endShiftRange));
+        return lerpKeylineList(startKeylines, endKeylines, t);
+      }
+      return startKeylines;
+    };
+
+    return { isCompact: false, largeSize, smallSize, spacing, step, maxScroll, snapOffsets, getKeylines };
+  }
+
+  function interpolateAt(keylines: Keyline[], unadjustedCenter: number): { keyline: Keyline; outOfBounds: boolean } {
+    if (unadjustedCenter <= keylines[0].unadjustedOffset) {
+      return { keyline: keylines[0], outOfBounds: true };
+    }
+    const last = keylines[keylines.length - 1];
+    if (unadjustedCenter >= last.unadjustedOffset) {
+      return { keyline: last, outOfBounds: true };
+    }
+    for (let i = 0; i < keylines.length - 1; i++) {
+      const before = keylines[i];
+      const after = keylines[i + 1];
+      if (unadjustedCenter >= before.unadjustedOffset && unadjustedCenter <= after.unadjustedOffset) {
+        const span = after.unadjustedOffset - before.unadjustedOffset;
+        const p = span === 0 ? 0 : (unadjustedCenter - before.unadjustedOffset) / span;
+        return { keyline: lerpKeyline(before, after, p), outOfBounds: false };
+      }
+    }
+    return { keyline: last, outOfBounds: true };
+  }
+
   function initCarousels() {
     document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
       if (root.dataset.bound === 'true') return;
       root.dataset.bound = 'true';
 
-      const track = root.querySelector<HTMLElement>('[data-carousel-track]');
+      const scroller = root.querySelector<HTMLElement>('[data-carousel-scroller]');
+      const spacer = root.querySelector<HTMLElement>('[data-carousel-spacer]');
+      const snapStops = Array.from(root.querySelectorAll<HTMLElement>('[data-snap-stop]'));
       const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
+      const inners = slides.map((s) => s.querySelector<HTMLElement>('[data-slide-inner]'));
+      const badges = slides.map((s) => s.querySelector<HTMLElement>('[data-slide-badge]'));
       const prevBtn = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
       const nextBtn = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
-      if (!track || slides.length === 0) return;
+      if (!scroller || !spacer || slides.length === 0) return;
 
       let currentIndex = 0;
-
-      const isMultiBrowse = () => window.innerWidth >= 600;
+      let strategy = buildMultiBrowseStrategy(root.clientWidth || 800, slides.length);
+      let rafId = 0;
 
       const stopAnimated = (slide: HTMLElement) => {
         const img = slide.querySelector<HTMLImageElement>('img[data-adaptive-media]');
@@ -133,98 +278,154 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
 
       const stopAllAnimated = () => slides.forEach(stopAnimated);
 
-      /**
-       * Material 3 Expressive HorizontalMultiBrowseCarousel slot assignment:
-       * Always shows one large hero item + neighboring medium/small masked peek items
-       * filling 100% of the container width cleanly without awkward half-clipped edges.
-       */
-      const assignSlots = () => {
-        const n = slides.length;
-        const c = currentIndex;
-        slides.forEach((s, i) => {
-          let slot = 'collapsed';
-          if (i === c) {
-            slot = 'hero';
-          } else if (c === 0) {
-            if (i === 1) slot = 'medium';
-            else if (i === 2) slot = 'small';
-          } else if (c === n - 1) {
-            if (i === n - 2) slot = 'medium';
-            else if (i === n - 3) slot = 'small';
-          } else {
-            if (i === c - 1) slot = 'small';
-            else if (i === c + 1) slot = 'medium';
-          }
-          s.dataset.slot = slot;
-          s.classList.toggle('is-current', i === c);
+      const syncSpacerGeometry = () => {
+        const w = root.clientWidth;
+        if (w <= 0) return;
+        strategy = buildMultiBrowseStrategy(w, slides.length);
+        const totalTrackW = w + strategy.maxScroll;
+        spacer.style.width = `${totalTrackW}px`;
+        snapStops.forEach((stop, i) => {
+          stop.style.left = `${strategy.snapOffsets[i] ?? 0}px`;
+          stop.style.width = '1px';
+        });
+        inners.forEach((inner) => {
+          if (inner) inner.style.width = `${strategy.largeSize}px`;
         });
       };
 
-      const updateNav = () => {
+      const renderFrame = () => {
+        rafId = 0;
+        const w = root.clientWidth;
+        if (w <= 0) return;
+
+        const scrollOffset = Math.max(0, Math.min(strategy.maxScroll, scroller.scrollLeft));
+        let nearest = 0;
+        let minDist = Infinity;
+        strategy.snapOffsets.forEach((off, i) => {
+          const d = Math.abs(off - scrollOffset);
+          if (d < minDist) {
+            minDist = d;
+            nearest = i;
+          }
+        });
+        const clamped = nearest;
+
+        if (clamped !== currentIndex) {
+          stopAllAnimated();
+          currentIndex = clamped;
+        }
         if (prevBtn) prevBtn.hidden = currentIndex <= 0;
         if (nextBtn) nextBtn.hidden = currentIndex >= slides.length - 1;
-        assignSlots();
+
+        if (strategy.isCompact) {
+          slides.forEach((slide, i) => {
+            const x = i * strategy.step - scrollOffset;
+            const visible = x + strategy.largeSize > -20 && x < w + 20;
+            slide.style.width = `${strategy.largeSize}px`;
+            slide.style.transform = `translate3d(${x}px, 0, 0)`;
+            slide.style.opacity = visible ? '1' : '0';
+            slide.style.pointerEvents = visible ? 'auto' : 'none';
+            slide.classList.toggle('is-current', i === currentIndex);
+            const badge = badges[i];
+            if (badge) badge.style.opacity = '1';
+          });
+          return;
+        }
+
+        const keylines = strategy.getKeylines(scrollOffset);
+        const sizeSpan = Math.max(1, strategy.largeSize - strategy.smallSize);
+
+        slides.forEach((slide, i) => {
+          const unadjustedCenter = i * strategy.step + strategy.largeSize / 2 - scrollOffset;
+          const { keyline, outOfBounds } = interpolateAt(keylines, unadjustedCenter);
+          let center = keyline.offset;
+          if (outOfBounds) {
+            center += (unadjustedCenter - keyline.unadjustedOffset) / Math.max(1, keyline.size);
+          }
+          const left = center - keyline.size / 2;
+          const visible = !keyline.isAnchor && keyline.size > 14 && left + keyline.size > -10 && left < w + 10;
+
+          slide.style.width = `${keyline.size}px`;
+          slide.style.transform = `translate3d(${left}px, 0, 0)`;
+          slide.style.opacity = visible ? '1' : '0';
+          slide.style.pointerEvents = visible ? 'auto' : 'none';
+          slide.style.zIndex = String(Math.round(100 - Math.abs(i - scrollOffset / strategy.step) * 10));
+          slide.classList.toggle('is-current', i === currentIndex);
+
+          const heroFactor = Math.max(0, Math.min(1, (keyline.size - strategy.smallSize) / sizeSpan));
+          const badge = badges[i];
+          if (badge) {
+            badge.style.opacity = heroFactor > 0.65 ? String((heroFactor - 0.65) / 0.35) : '0';
+          }
+          const playOverlay = slide.querySelector<HTMLElement>('[data-anim-play-overlay]');
+          if (playOverlay && !playOverlay.hidden) {
+            playOverlay.style.opacity = heroFactor > 0.65 ? String((heroFactor - 0.65) / 0.35) : '0';
+          }
+        });
       };
 
-      const goToIndex = (idx: number) => {
+      const scheduleRender = () => {
+        if (!rafId) rafId = window.requestAnimationFrame(renderFrame);
+      };
+
+      const scrollToIndex = (idx: number) => {
         const clamped = Math.max(0, Math.min(slides.length - 1, idx));
         stopAllAnimated();
-        currentIndex = clamped;
-        updateNav();
-        if (!isMultiBrowse()) {
-          const target = slides[clamped];
-          track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+        scroller.scrollTo({ left: strategy.snapOffsets[clamped] ?? 0, behavior: 'smooth' });
+      };
+
+      scroller.addEventListener('scroll', scheduleRender, { passive: true });
+      prevBtn?.addEventListener('click', () => scrollToIndex(currentIndex - 1));
+      nextBtn?.addEventListener('click', () => scrollToIndex(currentIndex + 1));
+
+      // Mouse drag-to-scroll on desktop with 1:1 tracking & snap on release
+      let isMouseDown = false;
+      let startX = 0;
+      let startScroll = 0;
+      let dragged = false;
+
+      scroller.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        isMouseDown = true;
+        dragged = false;
+        startX = e.clientX;
+        startScroll = scroller.scrollLeft;
+        scroller.classList.add('is-dragging');
+        scroller.style.scrollSnapType = 'none';
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isMouseDown) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 5) dragged = true;
+        if (dragged) {
+          scroller.scrollLeft = startScroll - dx;
+        }
+      });
+
+      const endMouseDrag = () => {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        scroller.classList.remove('is-dragging');
+        if (dragged) {
+          const delta = scroller.scrollLeft - startScroll;
+          let target = currentIndex;
+          if (Math.abs(delta) > Math.min(80, strategy.step * 0.14)) {
+            target = delta > 0 ? currentIndex + 1 : currentIndex - 1;
+          }
+          target = Math.max(0, Math.min(slides.length - 1, target));
+          scroller.scrollTo({ left: strategy.snapOffsets[target] ?? 0, behavior: 'smooth' });
+          window.setTimeout(() => {
+            scroller.style.scrollSnapType = '';
+            dragged = false;
+          }, 260);
+        } else {
+          scroller.style.scrollSnapType = '';
         }
       };
 
-      prevBtn?.addEventListener('click', () => goToIndex(currentIndex - 1));
-      nextBtn?.addEventListener('click', () => goToIndex(currentIndex + 1));
-
-      // Mobile scroll-snap sync
-      let scrollTimer: number | undefined;
-      track.addEventListener('scroll', () => {
-        if (isMultiBrowse()) return;
-        window.clearTimeout(scrollTimer);
-        scrollTimer = window.setTimeout(() => {
-          const left = track.scrollLeft;
-          let nearest = 0;
-          let minDist = Infinity;
-          slides.forEach((s, i) => {
-            const d = Math.abs(s.offsetLeft - left);
-            if (d < minDist) {
-              minDist = d;
-              nearest = i;
-            }
-          });
-          if (nearest !== currentIndex) {
-            stopAllAnimated();
-            currentIndex = nearest;
-            updateNav();
-          }
-        }, 60);
-      }, { passive: true });
-
-      // Desktop swipe / drag gesture support
-      let dragStartX = 0;
-      let dragging = false;
-      let suppressClick = false;
-      track.addEventListener('pointerdown', (e) => {
-        if (!isMultiBrowse() || e.button !== 0) return;
-        dragStartX = e.clientX;
-        dragging = true;
-        suppressClick = false;
-      });
-      track.addEventListener('pointerup', (e) => {
-        if (!dragging) return;
-        dragging = false;
-        const delta = e.clientX - dragStartX;
-        if (Math.abs(delta) > 48) {
-          suppressClick = true;
-          goToIndex(delta < 0 ? currentIndex + 1 : currentIndex - 1);
-          window.setTimeout(() => { suppressClick = false; }, 120);
-        }
-      });
-      track.addEventListener('pointercancel', () => { dragging = false; });
+      window.addEventListener('pointerup', endMouseDrag);
+      window.addEventListener('pointercancel', endMouseDrag);
 
       const openSlideLightbox = (slide: HTMLElement) => {
         const img = slide.querySelector<HTMLImageElement>('img[data-adaptive-media]');
@@ -253,9 +454,9 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
         });
 
         slide.addEventListener('click', () => {
-          if (suppressClick) return;
-          if (idx !== currentIndex && isMultiBrowse()) {
-            goToIndex(idx);
+          if (dragged) return;
+          if (idx !== currentIndex) {
+            scrollToIndex(idx);
             return;
           }
           if (slide.dataset.animated === 'true') {
@@ -271,7 +472,16 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
         });
       });
 
-      updateNav();
+      const ro = new ResizeObserver(() => {
+        const prevIdx = currentIndex;
+        syncSpacerGeometry();
+        scroller.scrollLeft = strategy.snapOffsets[prevIdx] ?? 0;
+        renderFrame();
+      });
+      ro.observe(root);
+
+      syncSpacerGeometry();
+      renderFrame();
     });
   }
 
@@ -297,108 +507,73 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
     }
   }
 
-  /* Mobile (< 600px): horizontal pager with scroll-snap */
-  .carousel-track {
-    display: flex;
-    gap: 10px;
+  .carousel-scroller {
+    position: relative;
     width: 100%;
     height: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    outline: none;
+    cursor: grab;
   }
-  .carousel-track::-webkit-scrollbar {
+  .carousel-scroller.is-dragging {
+    cursor: grabbing;
+  }
+  .carousel-scroller::-webkit-scrollbar {
     display: none;
   }
 
-  .carousel-slide {
+  .carousel-spacer {
     position: relative;
-    flex: 0 0 100%;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .carousel-snap-stop {
+    position: absolute;
+    top: 0;
+    height: 1px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .carousel-stage {
+    position: sticky;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    margin-top: -1px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .carousel-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
     height: 100%;
     border-radius: var(--radius-lg-inc);
     overflow: hidden;
-    scroll-snap-align: start;
-    cursor: pointer;
     background: var(--md-surface-container-highest);
+    will-change: transform, width;
+    user-select: none;
   }
   .carousel-slide.is-transparent-stage {
     background: transparent;
   }
 
-  /* Tablet / Desktop (>= 600px): M3 Expressive HorizontalMultiBrowseCarousel */
-  @media (min-width: 600px) {
-    .carousel-track {
-      gap: 0;
-      overflow: hidden;
-      scroll-snap-type: none;
-    }
-
-    .carousel-slide {
-      scroll-snap-align: none;
-      margin-right: 12px;
-      transition:
-        flex-basis 420ms var(--ease-expressive),
-        flex-grow 420ms var(--ease-expressive),
-        margin-right 420ms var(--ease-expressive),
-        opacity 300ms var(--ease-expressive);
-      will-change: flex-basis, opacity;
-    }
-
-    .carousel-slide[data-slot="hero"] {
-      flex: 1 1 0%;
-      min-width: 0;
-      opacity: 1;
-    }
-
-    .carousel-slide[data-slot="medium"] {
-      flex: 0 0 128px;
-      opacity: 1;
-    }
-
-    .carousel-slide[data-slot="small"] {
-      flex: 0 0 56px;
-      opacity: 1;
-    }
-
-    .carousel-slide[data-slot="collapsed"] {
-      flex: 0 0 0px;
-      margin-right: 0;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* Remove trailing gap on the last visible slide */
-    .carousel-slide[data-slot="hero"]:last-child,
-    .carousel-slide[data-slot="medium"]:last-child,
-    .carousel-slide[data-slot="small"]:last-child,
-    .carousel-slide:not([data-slot="collapsed"]):has(+ .carousel-slide[data-slot="collapsed"]) {
-      margin-right: 0;
-    }
-
-    /* Mask-reveal image without squishing during slot morph */
-    .carousel-slide:not([data-slot="hero"]) .carousel-img {
-      object-fit: cover;
-    }
-    .carousel-slide:not([data-slot="hero"]) .slide-badge,
-    .carousel-slide:not([data-slot="hero"]) .anim-play-overlay,
-    .carousel-slide:not([data-slot="hero"]) .anim-controls {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .carousel-slide:not([data-slot="hero"]):hover {
-      filter: brightness(0.96);
-    }
-  }
-
-  @media (min-width: 840px) {
-    .carousel-slide[data-slot="medium"] {
-      flex-basis: 156px;
-    }
-    .carousel-slide[data-slot="small"] {
-      flex-basis: 64px;
-    }
+  .carousel-slide-inner {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    transform: translateX(-50%);
+    pointer-events: none;
   }
 
   .carousel-img {
@@ -423,7 +598,6 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
     align-items: center;
     justify-content: center;
     pointer-events: none;
-    transition: opacity 220ms var(--ease-expressive);
   }
   .anim-play-circle {
     width: 58px;
@@ -448,7 +622,6 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
     display: flex;
     gap: 8px;
     z-index: 2;
-    transition: opacity 220ms var(--ease-expressive);
   }
   .anim-ctrl-btn {
     width: 34px;
@@ -474,7 +647,6 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
     color: var(--md-on-surface);
     pointer-events: none;
     white-space: nowrap;
-    transition: opacity 220ms var(--ease-expressive);
   }
 
   @media (min-width: 840px) {
@@ -497,7 +669,7 @@ const { projectTitle, gallery, transparentStage = false, carouselId } = Astro.pr
     justify-content: center;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     transition: transform 140ms var(--ease-expressive), filter 140ms var(--ease-expressive);
-    z-index: 3;
+    z-index: 200;
   }
   .carousel-nav:hover {
     filter: brightness(1.08);
